@@ -11,6 +11,7 @@ const wide = root.classList.contains("wide");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
 const rooms = [];
+addEventListener("hashchange", () => { if (/^#s\d+$/.test(location.hash)) { const d = $("details.sources"); if (d) d.open = true; } });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rooms.forEach(r => r.settle && r.settle()));
 
 /* ---------- a painting or a map ---------- */
@@ -42,6 +43,15 @@ class Room {
     if (vn) { vn.onclick = () => { if (this.isOpen()) go(this.id); this.numbers(true); }; vp.onclick = () => this.numbers(false); }
     if (this.map) this.mapInit();
     this.hands();
+    if (this.tags.length && wide) {                 /* zoomkeys: two buttons to come closer and step back */
+      const z = document.createElement("p");
+      z.className = "zoom";
+      z.innerHTML = '<button type="button" aria-label="Closer">+</button><button type="button" aria-label="Further">\u2212</button>';
+      $(".stage", el).append(z);
+      const [a, b] = $$("button", z);
+      const by = k => { if (!this.focus || this.focus.box) return; this.z = clamp(this.z * k, .45, 2.6); this.look(); };
+      a.onclick = () => by(1.3); b.onclick = () => by(1 / 1.3);
+    }
   }
   isOpen() { return this.el.classList.contains("open"); }
   owns(t) { return (this.el.contains(t) && (t.classList.contains("piece") || t.classList.contains("route"))) || (this.deep && t === this.el); }
@@ -111,7 +121,7 @@ class Room {
         tx = clamp(tx, V - s * this.w, this.ax); ty = clamp(ty, H - s * this.h, 0);
       } else {                                      // a thing in a painting
         s = Math.max(H / (f.h / 100 * this.h) * this.z, (V - P) / this.w, H / this.h);
-        const sharp = Math.max((+this.el.dataset.nw || 4000) * 1.35 / this.w, (V - P) / this.w, H / this.h);   // not beyond the definition of the picture
+        const sharp = Math.max((+this.el.dataset.nw || 4000) * 1.15 / this.w, (V - P) / this.w, H / this.h);   // not beyond the definition of the picture
         s = Math.min(s, sharp);
         tx = (P + V) / 2 - s * f.x / 100 * this.w + this.dx; ty = H / 2 - s * f.y / 100 * this.h + this.dy;
         const cx = clamp(tx, V - s * this.w, P), cy = clamp(ty, H - s * this.h, 0);
@@ -216,7 +226,7 @@ class Room {
   /* once close: the wheel goes in and out, dragging moves the painting */
   hands() {
     this.canvas.addEventListener("wheel", e => {
-      if (!this.focus || this.focus.box) return;
+      if (!this.focus || this.focus.box || !e.ctrlKey) return;          // the wheel alone scrolls the page
       const z = clamp(this.z * Math.exp(-e.deltaY * .0012), .45, 2.6);
       if (z === this.z) return;
       e.preventDefault();
