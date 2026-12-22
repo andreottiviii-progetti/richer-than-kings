@@ -492,3 +492,4 @@ table.credits th,table.credits td{white-space:normal;text-align:left}
 .wide .map.cover .title.at-label{top:auto;bottom:0}
 .wide .map.cover .credit{max-width:38%}
 .grade{font-style:italic}
+.pick .th.yr.bc{font-size:13px;white-space:nowrap}
