@@ -22,7 +22,7 @@ class Room {
     this.view = el.dataset.view ? el.dataset.view.split(" ").map(Number) : null;
     this.tiles = JSON.parse(el.dataset.tiles || "[]"); this.cols = +el.dataset.cols || 1; this.key = el.dataset.key; this.made = {};
     this.tags = $$(".tag", el).map(a => { const f = a.dataset.f.split(" ").map(Number); return { a, slug: a.hash.slice(1), x: f[0], y: f[1], h: f[2], asp: f[3] || 1.15 }; });
-    this.pieces = $$(".piece", el);
+    this.pieces = $$(".piece", el); this.alts = $$(".alt", el); this.deep = el.classList.contains("deep");
     this.now = null; this.listing = false; this.focus = null; this.z = 1; this.dx = this.dy = 0;
     this.tags.forEach(t => {
       t.a.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); go(t.slug); });
@@ -35,7 +35,7 @@ class Room {
       this.canvas.addEventListener("click", e => { if (this.moved || this.isOpen()) return; const t = this.under(e); if (t) go(t.slug); });
     }
     const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
-    if (back) back.onclick = () => go(this.id);
+    if (back) back.onclick = () => go(this.deep ? lastStory : this.id);
     if (next) next.onclick = () => this.step(1);
     if (more) more.onclick = () => { this.numbers(false); this.list(); };
     $$(".list a", el).forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }));
@@ -45,7 +45,7 @@ class Room {
     this.hands();
   }
   isOpen() { return this.el.classList.contains("open"); }
-  owns(t) { return this.el.contains(t) && (t.classList.contains("piece") || t.classList.contains("route")); }
+  owns(t) { return (this.el.contains(t) && (t.classList.contains("piece") || t.classList.contains("route"))) || (this.deep && t === this.el); }
   numbers(on) {
     this.el.classList.toggle("shownum", on);
     const vp = $(".v-paint", this.el), vn = $(".v-num", this.el);
@@ -133,12 +133,17 @@ class Room {
     Object.assign(this.frame.style, { left: b.l + "%", top: b.t + "%", width: b.w + "%", height: b.h + "%" });
   }
   show(target) {
-    if (target.classList.contains("route")) return this.route(target);
+    if (this.deep) {                               // a map: it comes over the page, and goes away again
+      this.el.classList.add("shown"); root.classList.add("deepopen");
+      this.el.classList.add("still"); this.size(); void this.el.offsetWidth; this.el.classList.remove("still");
+      return this.route(target === this.el ? null : target);
+    }
     this.numbers(false);
     this.point(null);
     this.listing = false; this.el.classList.remove("listing");
     this.pieces.forEach(p => p.classList.toggle("on", p === target));
     this.now = target;
+    this.alts.forEach(a => a.classList.toggle("on", a.dataset.for === target.id));
     const t = this.tags.find(t => t.slug === target.id);
     this.focus = t || null; this.z = 1; this.dx = this.dy = 0;
     const order = this.pieces, n = order[(order.indexOf(target) + 1) % order.length];
@@ -153,6 +158,7 @@ class Room {
   list() {
     this.point(null);
     this.listing = true; this.now = null; this.focus = null;
+    this.alts.forEach(a => a.classList.remove("on"));
     this.pieces.forEach(p => p.classList.remove("on"));
     this.el.classList.add("open", "listing");
     this.look();
@@ -167,6 +173,8 @@ class Room {
   }
   close() {
     if (this.map) this.route(null);
+    if (this.deep) { this.el.classList.remove("shown"); if (!rooms.some(r => r.deep && r.el.classList.contains("shown"))) root.classList.remove("deepopen"); }
+    this.alts.forEach(a => a.classList.remove("on"));
     if (!this.isOpen()) return;
     this.el.classList.remove("open", "listing");
     this.now = null; this.focus = null; this.listing = false;
@@ -220,7 +228,6 @@ class Room {
     const l = Math.min(...xs), t = Math.min(...ys);
     this.focus = { box: [l, t, Math.max(...xs) - l, Math.max(...ys) - t] };
     this.look();
-    this.el.scrollIntoView({ block: "start" });
   }
 }
 
@@ -269,24 +276,28 @@ class Wall {
 }
 
 /* ---------- which story the address asks for ---------- */
+let lastStory = "";                                  // where to go back to when a map is closed
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
   const t = id ? (document.getElementById("l-" + id) || document.getElementById(id)) : null;
   const owner = t ? rooms.find(r => r.owns(t)) : null;
   rooms.forEach(r => { if (r !== owner) r.close(); });
   if (owner) owner.show(t);
+  if (!owner || !owner.deep) lastStory = id;
 }
 
 if (wide) {
   $$(".room").forEach(el => rooms.push(el.classList.contains("pictures") ? new Wall(el) : new Room(el)));
-  const fit = () => rooms.forEach(r => { r.el.classList.add("still"); r.size(); void r.el.offsetWidth; r.el.classList.remove("still"); });
+  const fit = () => rooms.forEach(r => { if (!r.el.clientWidth) return; r.el.classList.add("still"); r.size(); void r.el.offsetWidth; r.el.classList.remove("still"); });
   fit();
   addEventListener("resize", fit);
   addEventListener("hashchange", route);
   addEventListener("keydown", e => {
     if (e.target.matches("input,select,textarea")) return;
+    const d = rooms.find(x => x.deep && x.el.classList.contains("shown"));
+    if (d && e.key === "Escape" && !document.querySelector(".pop")) return go(lastStory);
     const r = rooms.find(x => x.isOpen());
-    if (!r || document.querySelector(".pop")) return;
+    if (!r || d || document.querySelector(".pop")) return;
     if (e.key === "Escape") go(r.id);
     if (e.key === "ArrowRight") r.step(1);
     if (e.key === "ArrowLeft") r.step(-1);
