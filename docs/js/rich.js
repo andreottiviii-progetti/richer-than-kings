@@ -18,6 +18,7 @@ const low = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 function update() {
   const on = boxes.filter(b => b.checked), ids = on.map(b => b.value), n = ids.length;
+  if (showing) return preview(showing);
   const twelve = faces.filter(f => f.dataset.ruler === "1");
   faces.forEach(f => {
     const no = f.dataset.no.split(" "), k = ids.filter(i => no.includes(i)).length;
@@ -28,9 +29,9 @@ function update() {
   if (!n) { v1.textContent = how; v2.textContent = ""; }
   else {
     v1.textContent = none.length
-      ? (n === 1 ? "The thing you ticked: not one of these twelve rulers could have it at any price."
-                 : `${say(none.length).replace(/^./, c => c.toUpperCase())} of the ${say(n)} things you ticked: not one of these twelve rulers could have ${none.length === 1 ? "it" : "them"} at any price.`)
-      : "None of the things you ticked was out of reach of all twelve rulers.";
+      ? (n === 1 ? `The thing you ticked: not one of these ${say(twelve.length)} rulers could have it at any price.`
+                 : `${say(none.length).replace(/^./, c => c.toUpperCase())} of the ${say(n)} things you ticked: not one of these ${say(twelve.length)} rulers could have ${none.length === 1 ? "it" : "them"} at any price.`)
+      : `None of the things you ticked was out of reach of all ${say(twelve.length)} rulers.`;
     const dated = none.filter(b => b.dataset.safe === "1" && +b.dataset.year > 0).sort((a, b) => b.dataset.year - a.dataset.year)[0];
     v2.textContent = dated ? `The newest is ${low(dated.dataset.name)}: no ruler who died before ${dated.dataset.year} ever had it.` : "";
   }
@@ -68,7 +69,38 @@ function back() {
   document.querySelector(".rhead").hidden = false;
   faces.forEach(f => f.classList.remove("sel"));
 }
-form.addEventListener("change", update);
+/* pointing at one thing: the wall answers for that thing alone */
+let showing = null;
+function preview(box) {
+  showing = box;
+  const id = box.value, dark = [];
+  faces.forEach(f => {
+    const no = f.dataset.no.split(" ").includes(id);
+    f.classList.toggle("dark", no);
+    f.querySelector("i").textContent = "";
+    if (no) dark.push(f.querySelector("b").textContent);
+  });
+  const n = faces.length, name = box.dataset.name;
+  const dated = box.dataset.safe === "1" && box.dataset.year !== "";
+  v1.textContent = !dark.length ? (dated ? `${name}: in some form, it existed in the lifetime of every one of these rulers.` : `${name}: it has no single date of invention, so no portrait goes dark.`)
+    : dark.length === n ? `${name}: not one of these rulers could have it at any price.`
+    : `${name}: ${list(dark)} could not have it.`;
+  v2.textContent = dark.length && +box.dataset.year > 0 && box.dataset.safe === "1" ? `It did not exist before ${box.dataset.year}.` : "";
+}
+function unpreview(box) { if (showing === box) { showing = null; update(); } }
+$$(".pick", form).forEach(l => {
+  const box = l.querySelector("input");
+  l.addEventListener("pointerenter", () => preview(box));
+  l.addEventListener("pointerleave", () => unpreview(box));
+  box.addEventListener("focus", () => preview(box));
+  box.addEventListener("blur", () => unpreview(box));
+});
+$$(".g-all", form).forEach(b => b.addEventListener("click", () => {
+  const inside = $$("input[type=checkbox]", b.closest("fieldset")), all = inside.every(x => x.checked);
+  inside.forEach(x => { x.checked = !all; });
+  update();
+}));
+form.addEventListener("change", () => { showing = null; update(); });
 form.querySelector(".t-all").onclick = () => { boxes.forEach(b => b.checked = true); update(); };
 form.querySelector(".t-none").onclick = () => { boxes.forEach(b => b.checked = false); update(); };
 faces.forEach(f => f.addEventListener("click", e => { e.preventDefault(); open(f.dataset.k); }));

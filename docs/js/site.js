@@ -30,8 +30,6 @@ class Room {
       for (const k of ["blur", "pointerleave"]) t.a.addEventListener(k, () => this.point(null));
     });
     if (this.tags.length) {
-      this.canvas.addEventListener("pointermove", e => { if (!this.isOpen() && !e.target.closest(".tag")) this.point(this.under(e)); });
-      this.canvas.addEventListener("pointerleave", () => this.point(null));
       this.canvas.addEventListener("click", e => { if (this.moved || this.isOpen()) return; const t = this.under(e); if (t) go(t.slug); });
     }
     const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
@@ -82,6 +80,8 @@ class Room {
         tx = clamp(tx, V - s * this.w, this.ax); ty = clamp(ty, H - s * this.h, 0);
       } else {                                      // a thing in a painting
         s = Math.max(H / (f.h / 100 * this.h) * this.z, (V - P) / this.w, H / this.h);
+        const sharp = Math.max((+this.el.dataset.nw || 4000) * 1.35 / this.w, (V - P) / this.w, H / this.h);   // not beyond the definition of the picture
+        s = Math.min(s, sharp);
         tx = (P + V) / 2 - s * f.x / 100 * this.w + this.dx; ty = H / 2 - s * f.y / 100 * this.h + this.dy;
         const cx = clamp(tx, V - s * this.w, P), cy = clamp(ty, H - s * this.h, 0);
         this.dx += cx - tx; this.dy += cy - ty; tx = cx; ty = cy;
