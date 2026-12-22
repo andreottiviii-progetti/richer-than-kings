@@ -1,0 +1,319 @@
+/* The rooms. The pages are complete without this file; on a wide screen it turns each painting
+   into a place one can walk into: a click on a thing comes closer and opens its label. */
+(() => {
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const root = document.documentElement;
+const mq = matchMedia("(min-width:900px)");
+if (mq.matches) root.classList.add("wide");
+mq.addEventListener("change", () => location.reload());
+const wide = root.classList.contains("wide");
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
+const rooms = [];
+
+/* ---------- a painting or a map ---------- */
+class Room {
+  constructor(el) {
+    this.el = el; this.id = el.id;
+    this.canvas = $(".canvas", el); this.panel = $(".panel", el); this.frame = $(".frame", el);
+    this.ratio = +el.dataset.ratio; this.side = el.classList.contains("side"); this.map = el.classList.contains("map");
+    this.anchor = (el.dataset.anchor || "50 50").split(" ").map(Number);
+    this.view = el.dataset.view ? el.dataset.view.split(" ").map(Number) : null;
+    this.tiles = JSON.parse(el.dataset.tiles || "[]"); this.cols = +el.dataset.cols || 1; this.key = el.dataset.key; this.made = {};
+    this.tags = $$(".tag", el).map(a => { const f = a.dataset.f.split(" ").map(Number); return { a, slug: a.hash.slice(1), x: f[0], y: f[1], h: f[2], asp: f[3] || 1.15 }; });
+    this.pieces = $$(".piece", el);
+    this.now = null; this.listing = false; this.focus = null; this.z = 1; this.dx = this.dy = 0;
+    this.tags.forEach(t => {
+      t.a.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); go(t.slug); });
+      for (const k of ["focus", "pointerenter"]) t.a.addEventListener(k, () => this.point(t));
+      for (const k of ["blur", "pointerleave"]) t.a.addEventListener(k, () => this.point(null));
+    });
+    if (this.tags.length) {
+      this.canvas.addEventListener("pointermove", e => { if (!this.isOpen() && !e.target.closest(".tag")) this.point(this.under(e)); });
+      this.canvas.addEventListener("pointerleave", () => this.point(null));
+      this.canvas.addEventListener("click", e => { if (this.moved || this.isOpen()) return; const t = this.under(e); if (t) go(t.slug); });
+    }
+    const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
+    if (back) back.onclick = () => go(this.id);
+    if (next) next.onclick = () => this.step(1);
+    if (more) more.onclick = () => { this.numbers(false); this.list(); };
+    $$(".list a", el).forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }));
+    const vp = $(".v-paint", el), vn = $(".v-num", el);
+    if (vn) { vn.onclick = () => { if (this.isOpen()) go(this.id); this.numbers(true); }; vp.onclick = () => this.numbers(false); }
+    if (this.map) this.mapInit();
+    this.hands();
+  }
+  isOpen() { return this.el.classList.contains("open"); }
+  owns(t) { return this.el.contains(t) && (t.classList.contains("piece") || t.classList.contains("route")); }
+  numbers(on) {
+    this.el.classList.toggle("shownum", on);
+    const vp = $(".v-paint", this.el), vn = $(".v-num", this.el);
+    if (vn) { vn.setAttribute("aria-pressed", on); vp.setAttribute("aria-pressed", !on); }
+  }
+  size() {
+    const V = this.V = this.el.clientWidth, H = this.H = this.el.clientHeight, r = this.ratio;
+    let ax = 0;
+    if (this.side && !this.view) {
+      this.w = Math.min(H * r, V - 330); this.h = this.w / r; this.ox = V - this.w; this.oy = (H - this.h) / 2; ax = this.ox;
+    } else {
+      if (this.side) ax = clamp(V * .36, 480, 640);
+      const aw = V - ax, v = this.view || [0, 0, 100, 100];
+      this.w = Math.max(aw / (v[2] / 100), H * r / (v[3] / 100)); this.h = this.w / r;
+      if (this.view) { this.ox = ax + aw / 2 - (v[0] + v[2] / 2) / 100 * this.w; this.oy = H / 2 - (v[1] + v[3] / 2) / 100 * this.h; }
+      else { this.ox = ax + (aw - this.w) * this.anchor[0] / 100; this.oy = (H - this.h) * this.anchor[1] / 100; }
+      this.ox = clamp(this.ox, V - this.w, ax); this.oy = clamp(this.oy, H - this.h, 0);
+    }
+    this.ax = ax;
+    this.el.style.setProperty("--col", ax + "px");
+    this.canvas.style.width = this.w + "px"; this.canvas.style.height = this.h + "px";
+    this.look();
+  }
+  look() {
+    const V = this.V, H = this.H, P = this.isOpen() ? this.panel.offsetWidth : 0;
+    let s = 1, tx = this.ox, ty = this.oy;
+    if (this.focus) {
+      const f = this.focus;
+      if (f.box) {                                  // a route on a map: fit its box
+        s = clamp(Math.min((V - this.ax) * .8 / (f.box[2] / 100 * this.w), H * .62 / (f.box[3] / 100 * this.h)), 1, 3.4);
+        tx = (this.ax + V) / 2 - s * (f.box[0] + f.box[2] / 2) / 100 * this.w; ty = H * .56 - s * (f.box[1] + f.box[3] / 2) / 100 * this.h;
+        tx = clamp(tx, V - s * this.w, this.ax); ty = clamp(ty, H - s * this.h, 0);
+      } else {                                      // a thing in a painting
+        s = Math.max(H / (f.h / 100 * this.h) * this.z, (V - P) / this.w, H / this.h);
+        tx = (P + V) / 2 - s * f.x / 100 * this.w + this.dx; ty = H / 2 - s * f.y / 100 * this.h + this.dy;
+        const cx = clamp(tx, V - s * this.w, P), cy = clamp(ty, H - s * this.h, 0);
+        this.dx += cx - tx; this.dy += cy - ty; tx = cx; ty = cy;
+      }
+    } else if (P) {                                 // the label is open on a story with no thing to show
+      s = Math.min(1, Math.max((V - P) / this.w, this.side ? 0 : 1));
+      if (this.side) { s = Math.min(1, (V - P) / this.w, H / this.h); tx = P + (V - P - s * this.w) / 2; ty = (H - s * this.h) / 2; }
+      else { tx = clamp((P + V) / 2 - this.w * this.anchor[0] / 100, V - this.w, P); }
+    }
+    this.s = s; this.tx = tx; this.ty = ty;
+    this.canvas.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+    this.canvas.style.setProperty("--s", s);
+    if (s * this.w > 2050) this.sharpen();
+  }
+  /* the tiles at full definition, only where one is looking */
+  sharpen() {
+    const l = -this.tx / (this.s * this.w) * 100, t = -this.ty / (this.s * this.h) * 100;
+    const r = l + this.V / (this.s * this.w) * 100, b = t + this.H / (this.s * this.h) * 100;
+    this.tiles.forEach((q, i) => {
+      if (this.made[i] || q[0] > r || q[0] + q[2] < l || q[1] > b || q[1] + q[3] < t) return;
+      const im = this.made[i] = new Image();
+      im.className = "tile"; im.alt = "";
+      Object.assign(im.style, { left: q[0] + "%", top: q[1] + "%", width: q[2] + "%", height: q[3] + "%" });
+      im.onload = () => im.classList.add("in");
+      im.src = `img/${this.key}/${Math.floor(i / this.cols)}-${i % this.cols}.webp`;
+      $(".whole", this.canvas).after(im);
+    });
+  }
+  box(t, k = 1) {
+    const h = t.h * k, w = h * t.asp / this.ratio;
+    return { l: clamp(t.x - w / 2, .4, 99.6 - w), t: clamp(t.y - h / 2, .6, 99.4 - h), w, h };
+  }
+  under(e) {
+    const r = this.canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+    let best = null, d = 1;
+    for (const t of this.tags) {
+      const b = this.box(t, .82), n = Math.max(Math.abs(x - b.l - b.w / 2) / (b.w / 2), Math.abs(y - b.t - b.h / 2) / (b.h / 2));
+      if (n < d) { d = n; best = t; }
+    }
+    return best;
+  }
+  point(t) {
+    if (this.isOpen() || t === this.lit) return;
+    if (this.lit) this.lit.a.classList.remove("lit");
+    this.lit = t;
+    this.canvas.classList.toggle("hover", !!t);
+    this.frame.classList.toggle("on", !!t);
+    if (!t) return;
+    t.a.classList.add("lit");
+    const b = this.box(t, .82);
+    Object.assign(this.frame.style, { left: b.l + "%", top: b.t + "%", width: b.w + "%", height: b.h + "%" });
+  }
+  show(target) {
+    if (target.classList.contains("route")) return this.route(target);
+    this.numbers(false);
+    this.point(null);
+    this.listing = false; this.el.classList.remove("listing");
+    this.pieces.forEach(p => p.classList.toggle("on", p === target));
+    this.now = target;
+    const t = this.tags.find(t => t.slug === target.id);
+    this.focus = t || null; this.z = 1; this.dx = this.dy = 0;
+    const order = this.pieces, n = order[(order.indexOf(target) + 1) % order.length];
+    const next = $(".next", this.el);
+    if (next) next.textContent = "Next: " + $("h2", n).textContent.replace(/^(The|A|An) /, m => m.toLowerCase());
+    this.el.classList.add("open");
+    this.look();
+    this.el.scrollIntoView({ block: "start" });
+    this.panel.scrollTop = 0;
+    this.panel.focus({ preventScroll: true });
+  }
+  list() {
+    this.point(null);
+    this.listing = true; this.now = null; this.focus = null;
+    this.pieces.forEach(p => p.classList.remove("on"));
+    this.el.classList.add("open", "listing");
+    this.look();
+    this.el.scrollIntoView({ block: "start" });
+    this.panel.scrollTop = 0;
+    this.panel.focus({ preventScroll: true });
+  }
+  step(d) {
+    if (!this.now) return;
+    const o = this.pieces;
+    go(o[(o.indexOf(this.now) + d + o.length) % o.length].id);
+  }
+  close() {
+    if (this.map) this.route(null);
+    if (!this.isOpen()) return;
+    this.el.classList.remove("open", "listing");
+    this.now = null; this.focus = null; this.listing = false;
+    this.look();
+  }
+  /* once close: the wheel goes in and out, dragging moves the painting */
+  hands() {
+    this.canvas.addEventListener("wheel", e => {
+      if (!this.focus || this.focus.box) return;
+      const z = clamp(this.z * Math.exp(-e.deltaY * .0012), .45, 2.6);
+      if (z === this.z) return;
+      e.preventDefault();
+      const k = z / this.z; this.dx *= k; this.dy *= k; this.z = z; this.look();
+    }, { passive: false });
+    let from = null;
+    this.canvas.addEventListener("pointerdown", e => {
+      this.moved = false;
+      if (this.focus && !this.focus.box && e.button === 0 && !e.target.closest("a")) { from = [e.clientX - this.dx, e.clientY - this.dy]; this.canvas.classList.add("held"); this.canvas.setPointerCapture(e.pointerId); }
+    });
+    this.canvas.addEventListener("pointermove", e => { if (!from) return; this.moved = true; this.dx = e.clientX - from[0]; this.dy = e.clientY - from[1]; this.look(); });
+    for (const k of ["pointerup", "pointercancel"]) this.canvas.addEventListener(k, () => { from = null; this.canvas.classList.remove("held"); });
+  }
+  /* maps: a route lights up, the others fade, the map comes closer */
+  mapInit() {
+    this.ports = $$(".port[data-route]", this.el);
+    this.ports.forEach(p => {
+      const line = document.getElementById("l-" + p.dataset.route);
+      const on = () => { if (!this.focus) { this.el.classList.add("focus"); line.classList.add("on"); p.classList.add("on"); } };
+      const off = () => { if (!this.focus) { this.el.classList.remove("focus"); line.classList.remove("on"); p.classList.remove("on"); } };
+      p.addEventListener("pointerenter", on); p.addEventListener("focus", on);
+      p.addEventListener("pointerleave", off); p.addEventListener("blur", off);
+    });
+    $$(".days tr[data-e]", this.el).forEach(tr => {
+      const cls = tr.dataset.e, set = on => {
+        this.el.classList.toggle("pick", on);
+        $$("." + cls, this.el).forEach(x => x.classList.toggle("on", on));
+      };
+      tr.addEventListener("pointerenter", () => set(true)); tr.addEventListener("pointerleave", () => set(false));
+    });
+  }
+  route(line) {
+    $$(".route.on,.port.on", this.el).forEach(x => x.classList.remove("on"));
+    this.el.classList.toggle("focus", !!line);
+    if (!line) { if (this.focus && this.focus.box) { this.focus = null; this.look(); } return; }
+    line.classList.add("on");
+    const port = this.ports.find(p => "l-" + p.dataset.route === line.id);
+    if (port) port.classList.add("on");
+    const pts = line.getAttribute("points").trim().split(/\s+/).map(p => p.split(",").map(Number));
+    const vb = $(".over", this.el).viewBox.baseVal;
+    const xs = pts.map(p => p[0] / vb.width * 100), ys = pts.map(p => p[1] / vb.height * 100);
+    const l = Math.min(...xs), t = Math.min(...ys);
+    this.focus = { box: [l, t, Math.max(...xs) - l, Math.max(...ys) - t] };
+    this.look();
+    this.el.scrollIntoView({ block: "start" });
+  }
+}
+
+/* ---------- pictures hung on one wall: each opens in place ---------- */
+class Wall {
+  constructor(el) {
+    this.el = el; this.id = el.id; this.panel = $(".panel", el); this.plates = $$(".plate", el); this.pieces = $$(".piece", el); this.now = null;
+    this.plates.forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (!a.classList.contains("on")) go(a.hash.slice(1)); }));
+    const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
+    back.onclick = () => go(this.id);
+    next.onclick = () => { const o = this.pieces; if (this.now) go(o[(o.indexOf(this.now) + 1) % o.length].id); };
+    if (more) more.onclick = () => this.list();
+    $$(".list a", el).forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }));
+  }
+  size() {}
+  isOpen() { return this.el.classList.contains("open"); }
+  owns(t) { return this.el.contains(t) && t.classList.contains("piece"); }
+  show(target) {
+    this.now = target;
+    this.el.classList.remove("listing");
+    this.pieces.forEach(p => p.classList.toggle("on", p === target));
+    const k = target.dataset.plate;
+    this.el.classList.toggle("loose", k === undefined);
+    this.plates.forEach((b, i) => { const on = String(i) === k; b.classList.toggle("on", on); b.tabIndex = on || k === undefined ? 0 : -1; });
+    const o = this.pieces, n = o[(o.indexOf(target) + 1) % o.length];
+    $(".next", this.el).textContent = "Next: " + $("h2", n).textContent.replace(/^(The|A|An) /, m => m.toLowerCase());
+    this.el.classList.add("open");
+    $(".hung", this.el).scrollIntoView({ block: "start" });
+    this.panel.scrollTop = 0;
+    this.panel.focus({ preventScroll: true });
+  }
+  list() {
+    this.now = null;
+    this.pieces.forEach(p => p.classList.remove("on"));
+    this.plates.forEach(b => { b.classList.remove("on"); b.tabIndex = 0; });
+    this.el.classList.add("open", "listing", "loose");
+    $(".hung", this.el).scrollIntoView({ block: "start" });
+    this.panel.focus({ preventScroll: true });
+  }
+  step(d) { const o = this.pieces; if (this.now) go(o[(o.indexOf(this.now) + d + o.length) % o.length].id); }
+  close() {
+    this.now = null;
+    this.el.classList.remove("open", "listing", "loose");
+    this.plates.forEach(b => { b.classList.remove("on"); b.tabIndex = 0; });
+  }
+}
+
+/* ---------- which story the address asks for ---------- */
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const t = id ? (document.getElementById("l-" + id) || document.getElementById(id)) : null;
+  const owner = t ? rooms.find(r => r.owns(t)) : null;
+  rooms.forEach(r => { if (r !== owner) r.close(); });
+  if (owner) owner.show(t);
+}
+
+if (wide) {
+  $$(".room").forEach(el => rooms.push(el.classList.contains("pictures") ? new Wall(el) : new Room(el)));
+  const fit = () => rooms.forEach(r => { r.el.classList.add("still"); r.size(); void r.el.offsetWidth; r.el.classList.remove("still"); });
+  fit();
+  addEventListener("resize", fit);
+  addEventListener("hashchange", route);
+  addEventListener("keydown", e => {
+    if (e.target.matches("input,select,textarea")) return;
+    const r = rooms.find(x => x.isOpen());
+    if (!r || document.querySelector(".pop")) return;
+    if (e.key === "Escape") go(r.id);
+    if (e.key === "ArrowRight") r.step(1);
+    if (e.key === "ArrowLeft") r.step(-1);
+  });
+  if (location.hash) requestAnimationFrame(route);
+}
+
+/* ---------- the small numbers: each opens its source ---------- */
+let pop = null;
+const shut = () => { if (pop) { pop.remove(); pop = null; } };
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.ref");
+  if (!a) { if (pop && !e.target.closest(".pop")) shut(); return; }
+  const li = document.getElementById(a.hash.slice(1));
+  if (!li) return;
+  e.preventDefault();
+  const again = pop && pop.from === a;
+  shut();
+  if (again) return;
+  pop = document.createElement("div");
+  pop.className = "pop"; pop.setAttribute("role", "note"); pop.from = a;
+  pop.innerHTML = `<b>Source ${a.textContent}</b>${li.innerHTML}`;
+  document.body.append(pop);
+  const r = a.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = clamp(r.left - 20, 12, innerWidth - w - 12) + "px";
+  pop.style.top = (r.bottom + h + 14 > innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + "px";
+});
+addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
+addEventListener("scroll", shut, { passive: true });
+})();
