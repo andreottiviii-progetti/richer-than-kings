@@ -4,7 +4,7 @@
 const form = document.querySelector(".ticks");
 if (!form) return;
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const boxes = $$("input[name=t]", form);
+const boxes = $$("input[type=checkbox]", form);
 const faces = $$(".face");
 const v1 = document.querySelector(".verdict .v1"), v2 = document.querySelector(".verdict .v2");
 const how = v1.textContent;

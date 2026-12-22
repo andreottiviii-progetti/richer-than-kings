@@ -59,10 +59,12 @@ class Room {
     } else {
       if (this.side) ax = clamp(V * .36, 480, 640);
       const aw = V - ax, v = this.view || [0, 0, 100, 100];
-      this.w = Math.max(aw / (v[2] / 100), H * r / (v[3] / 100)); this.h = this.w / r;
+      const whole = this.el.dataset.fit === "contain";          // show all of the chosen part, even if the wall shows beside it
+      this.w = (whole ? Math.min : Math.max)(aw / (v[2] / 100), H * r / (v[3] / 100)); this.h = this.w / r;
       if (this.view) { this.ox = ax + aw / 2 - (v[0] + v[2] / 2) / 100 * this.w; this.oy = H / 2 - (v[1] + v[3] / 2) / 100 * this.h; }
       else { this.ox = ax + (aw - this.w) * this.anchor[0] / 100; this.oy = (H - this.h) * this.anchor[1] / 100; }
-      this.ox = clamp(this.ox, V - this.w, ax); this.oy = clamp(this.oy, H - this.h, 0);
+      if (this.w >= aw) this.ox = clamp(this.ox, V - this.w, ax);
+      if (this.h >= H) this.oy = clamp(this.oy, H - this.h, 0);
     }
     this.ax = ax;
     this.el.style.setProperty("--col", ax + "px");
