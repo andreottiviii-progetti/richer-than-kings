@@ -39,9 +39,8 @@ function update() {
   if (sum) {
     if (!n) sum.textContent = "";
     else {
-      const priced = on.filter(b => b.dataset.h), later = on.filter(b => !b.dataset.h && +b.dataset.year > 1805);
-      const total = priced.reduce((s, b) => s + +b.dataset.h, 0);
-      let t = priced.length ? `Around 1800, the ${priced.length === 1 ? "one" : say(priced.length)} of your ${say(n)} things that had a price cost a labourer ${hours(total)} of work in all.` : `None of your ${say(n)} things has a price in hours of work around 1800 in our table.`;
+      const priced = on.filter(b => b.dataset.h), later = on.filter(b => !b.dataset.h && b.dataset.safe === "1" && +b.dataset.year > 1805);
+      let t = priced.length ? `${say(priced.length).replace(/^./, c => c.toUpperCase())} of your ${say(n)} things had a price around 1800: the table gives each in hours of a labourer’s work, then and now.` : `None of your ${say(n)} things has a price in hours of work around 1800 in our table.`;
       if (later.length) t += ` ${say(later.length).replace(/^./, c => c.toUpperCase())} had no price because ${later.length === 1 ? "it" : "they"} did not exist: ${list(later.map(b => low(b.dataset.name)))}.`;
       sum.textContent = t;
     }

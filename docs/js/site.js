@@ -11,6 +11,7 @@ const wide = root.classList.contains("wide");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
 const rooms = [];
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rooms.forEach(r => r.settle && r.settle()));
 
 /* ---------- a painting or a map ---------- */
 class Room {
@@ -22,7 +23,7 @@ class Room {
     this.view = el.dataset.view ? el.dataset.view.split(" ").map(Number) : null;
     this.tiles = JSON.parse(el.dataset.tiles || "[]"); this.cols = +el.dataset.cols || 1; this.key = el.dataset.key; this.made = {};
     this.tags = $$(".tag", el).map(a => { const f = a.dataset.f.split(" ").map(Number); return { a, slug: a.hash.slice(1), x: f[0], y: f[1], h: f[2], asp: f[3] || 1.15 }; });
-    this.pieces = $$(".piece", el); this.alts = $$(".alt", el); this.deep = el.classList.contains("deep");
+    this.pieces = $$(".piece", el); this.alts = $$("img.alt", el); this.deep = el.classList.contains("deep");
     this.now = null; this.listing = false; this.focus = null; this.z = 1; this.dx = this.dy = 0;
     this.tags.forEach(t => {
       t.a.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); go(t.slug); });
@@ -46,6 +47,7 @@ class Room {
   owns(t) { return (this.el.contains(t) && (t.classList.contains("piece") || t.classList.contains("route"))) || (this.deep && t === this.el); }
   numbers(on) {
     this.el.classList.toggle("shownum", on);
+    if (on && wide) this.el.scrollIntoView({ block: "start" });
     const vp = $(".v-paint", this.el), vn = $(".v-num", this.el);
     if (vn) { vn.setAttribute("aria-pressed", on); vp.setAttribute("aria-pressed", !on); }
   }
@@ -68,6 +70,35 @@ class Room {
     this.el.style.setProperty("--col", ax + "px");
     this.canvas.style.width = this.w + "px"; this.canvas.style.height = this.h + "px";
     this.look();
+    this.settle();
+  }
+  /* every label inside the window, clear of the title, the tools, the credit and the other labels */
+  settle() {
+    if (!this.tags.length) return;
+    const R = this.el.getBoundingClientRect(), m = 12, fade = 30;
+    const rect = el => { const r = el.getBoundingClientRect(); return { l: r.left - R.left, t: r.top - R.top, r: r.right - R.left, b: r.bottom - R.top }; };
+    const fixed = [".title", ".tools", ".credit"].map(q => $(q, this.el)).filter(x => x && x.offsetWidth).map(rect);
+    if (this.side) fixed.push({ l: 0, t: 0, r: this.ox, b: this.H });
+    const hit = (a, b) => a.l < b.r + 8 && a.r > b.l - 8 && a.t < b.b + 6 && a.b > b.t - 6;
+    const done = [];
+    for (const t of this.tags) {
+      const w = t.a.offsetWidth + fade, h = t.a.offsetHeight;
+      const x0 = this.ox + parseFloat(t.a.style.left) / 100 * this.w, y0 = this.oy + parseFloat(t.a.style.top) / 100 * this.h;
+      const lo = Math.max(m, this.side ? this.ox + m : m), hiX = this.V - m - w, hiY = this.H - m - h;
+      let x = clamp(x0, lo, Math.max(lo, hiX)), y = clamp(y0, m, Math.max(m, hiY));
+      for (let n = 0; n < 6; n++) {
+        const me = { l: x, t: y, r: x + w, b: y + h };
+        const o = fixed.concat(done).find(q => hit(me, q));
+        if (!o) break;
+        const up = o.t - 7 - h, down = o.b + 7, left = o.l - 9 - w, right = o.r + 9;
+        const ways = [[x, up], [x, down], [left, y], [right, y]].filter(([a, b]) => a >= lo && a <= hiX && b >= m && b <= hiY);
+        if (!ways.length) break;
+        ways.sort((p, q) => Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y));
+        [x, y] = ways[0];
+      }
+      t.a.style.translate = `${Math.round(x - x0)}px ${Math.round(y - y0)}px`;
+      done.push({ l: x, t: y, r: x + w, b: y + h });
+    }
   }
   look() {
     const V = this.V, H = this.H, P = this.isOpen() ? this.panel.offsetWidth : 0;
