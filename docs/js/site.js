@@ -6,7 +6,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement;
 const mq = matchMedia("(min-width:900px)");
 if (mq.matches) root.classList.add("wide");
-mq.addEventListener("change", () => location.reload());
+mq.addEventListener("change", () => { if ($(".room")) location.reload(); else root.classList.toggle("wide", mq.matches); });      // only the rooms are laid out anew
 const wide = root.classList.contains("wide");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
