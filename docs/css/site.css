@@ -591,3 +591,15 @@ html:not(.wide) .key strong{font-weight:700}
   .ages,.page{overflow-x:hidden}
   .zoom{display:none}
 }
+/* a wall of more than six works: two rows */
+.wide .pictures.two{height:calc(var(--room)*1.72);min-height:1000px}
+.wide .pictures.two .hung{flex-wrap:wrap;align-content:stretch}
+.wide .pictures.two .plate{flex:1 1 calc(100%/var(--per) - 8px);height:50%}
+.wide .pictures.two .plate:hover,.wide .pictures.two .plate:focus{flex-grow:1.5}
+.wide .pictures.two.open{height:var(--room);min-height:600px}
+.wide .pictures.two.open .hung{flex-wrap:nowrap}
+.wide .pictures.two.open .plate{height:auto;flex:0 0 0}
+.wide .pictures.two.open .plate.on,.wide .pictures.two.open.loose .plate{flex:1 1 0}
+/* a quiet work is never shown large */
+.wide .pictures.open .plate.on.quiet{flex:0 0 clamp(200px,20vw,300px)}
+.wide .pictures.open .plate.on.quiet img{object-position:var(--pos)}
