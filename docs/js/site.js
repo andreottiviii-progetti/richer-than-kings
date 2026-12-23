@@ -189,6 +189,7 @@ class Room {
     this.alts.forEach(a => a.classList.toggle("on", a.dataset.for === target.id));
     const t = this.tags.find(t => t.slug === target.id);
     this.focus = t || null; this.z = 1; this.dx = this.dy = 0;
+    this.el.classList.toggle("plain", !t && !this.alts.some(a => a.dataset.for === target.id) && !this.deep);   // a story with nothing to point at: the painting steps back
     const order = this.pieces, n = order[(order.indexOf(target) + 1) % order.length];
     const next = $(".next", this.el);
     if (next) next.textContent = "Next: " + $("h2", n).textContent.replace(/^(The|A|An) /, m => m.toLowerCase());
@@ -200,7 +201,7 @@ class Room {
   }
   list() {
     this.point(null);
-    this.listing = true; this.now = null; this.focus = null;
+    this.listing = true; this.now = null; this.focus = null; this.el.classList.remove("plain");
     this.alts.forEach(a => a.classList.remove("on"));
     this.pieces.forEach(p => p.classList.remove("on"));
     this.el.classList.add("open", "listing");
@@ -220,7 +221,7 @@ class Room {
     this.alts.forEach(a => a.classList.remove("on"));
     if (!this.isOpen()) return;
     this.el.classList.remove("open", "listing");
-    this.now = null; this.focus = null; this.listing = false;
+    this.now = null; this.focus = null; this.listing = false; this.el.classList.remove("plain");
     this.look();
   }
   /* once close: the wheel goes in and out, dragging moves the painting */

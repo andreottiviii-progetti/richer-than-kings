@@ -533,3 +533,23 @@ table.all td.who{max-width:230px;white-space:normal}
 .page .sources{padding-left:32px;padding-right:32px}
 .vy{overflow:hidden}
 .vy img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 18%}
+/* a story with nothing to point at: the paintings step back, the words lead */
+.wide .room.plain .canvas img{filter:brightness(.34) saturate(.5);transition:filter .8s}
+.wide .pictures.open.loose:not(.listing) .plate img{filter:brightness(.34) saturate(.5)}
+.wide .plate span{min-height:150px}
+/* the way to a map, above the story */
+.links{margin:14px 0 4px}
+.links a{font-size:16px;padding:8px 12px 9px;border:1.5px solid var(--ink);text-decoration:none;line-height:1.1}
+.links a.tomap{background:var(--ink);color:#fff}
+.links a:hover{text-decoration:underline;text-underline-offset:4px}
+/* the table of all the numbers inside the window */
+.wide table.all{table-layout:fixed;font-size:14.5px}
+.wide table.all th:nth-child(1){width:15%}
+.wide table.all th:nth-child(2){width:6.5%}
+.wide table.all th:nth-child(3){width:11%}
+.wide table.all th:nth-last-child(2){width:14%}
+.wide table.all th:nth-last-child(1){width:6%}
+.wide table.all td,.wide table.all th{overflow-wrap:anywhere;white-space:normal;padding-left:4px;padding-right:4px}
+.wide table.all td.who{max-width:none;min-width:0;font-size:13.5px}
+details.sources{padding-left:32px;padding-right:32px}
+.foot details.sources{padding-left:0;padding-right:0}
