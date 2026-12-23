@@ -738,3 +738,5 @@ html:not(.wide) .jump strong{font-weight:700}
 .guestcredit .ownpic img{display:block;position:static;width:52px!important;height:52px!important;min-height:0;object-fit:cover!important;opacity:1}
 .ownpic:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .piece .work[hidden]{display:none}
+/* the sources of a label that states something */
+.plate .refn{font-size:.66em;font-weight:700;margin-left:3px;vertical-align:super;line-height:0}

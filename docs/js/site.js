@@ -374,7 +374,7 @@ document.addEventListener("click", e => {
   if (!a) return;
   const im = a.querySelector("img"), src = im ? im.getAttribute("src") : a.dataset.img, credit = a.dataset.credit;
   origin = { story: a.hash.slice(1), from: a.dataset.from,
-             img: src && credit ? { src, credit, pos: im ? a.style.getPropertyValue("--focus") || "50% 50%" : "50% 50%", f: im ? null : a.dataset.f.split(" ").map(Number), ratio: im ? 0 : +a.closest(".room").dataset.ratio,
+             img: src && credit ? { src, credit, note: a.dataset.note || "", refs: (a.dataset.refs || "").split(" ").filter(Boolean), ground: a.dataset.ground || "", pos: im ? a.style.getPropertyValue("--focus") || "50% 50%" : "50% 50%", f: im ? null : a.dataset.f.split(" ").map(Number), ratio: im ? 0 : +a.closest(".room").dataset.ratio,
                                     quiet: a.classList.contains("quiet"), entire: a.classList.contains("entire") || a.classList.contains("fit") } : null };
 }, true);
 function guest(room, o) {                            // the picture one came from is shown beside the story, and the caption is always its own
@@ -388,6 +388,11 @@ function guest(room, o) {                            // the picture one came fro
   im.src = o.src; im.alt = o.credit; im.style.objectPosition = o.pos;
   c.className = "guestcredit"; c.innerHTML = "<p></p>"; c.firstChild.textContent = o.credit;
   w.className = "work"; w.textContent = o.credit;
+  if (o.note) [c.firstChild, w].forEach(el => {      // what this picture says of its own, with its sources
+    el.append(" " + o.note);
+    o.refs.forEach(n => { const r = document.createElement("a"); r.className = "ref"; r.href = "#s" + n; r.textContent = n; r.setAttribute("aria-label", "Source " + n); el.append(r); });
+  });
+  if (o.ground) im.style.setProperty("--wall", o.ground);
   if (own) {                                         // the picture the story speaks of, one touch away
     const b = document.createElement("button"), t = document.createElement("img"), s = document.createElement("span");
     b.type = "button"; b.className = "ownpic"; t.src = own.dataset.img; t.alt = ""; s.textContent = "The picture this story speaks of: " + own.dataset.name;
