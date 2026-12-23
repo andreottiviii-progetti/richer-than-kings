@@ -11,6 +11,23 @@ const wide = root.classList.contains("wide");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
 const rooms = [];
+if (!wide) {                                   /* a narrow screen: title and key figure, the story opens at a touch */
+  const set = (a, open) => { a.classList.toggle("folded", !open); $("h2", a).setAttribute("aria-expanded", String(open)); };
+  $$(".room .piece").forEach(a => {
+    const h = $("h2", a);
+    if (!h) return;
+    h.tabIndex = 0; h.setAttribute("role", "button");
+    set(a, false);
+    h.addEventListener("click", () => set(a, a.classList.contains("folded")));
+    h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(a, a.classList.contains("folded")); } });
+  });
+  const there = () => {
+    const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (el && el.classList.contains("piece")) { set(el, true); el.scrollIntoView({ block: "start" }); }
+  };
+  addEventListener("hashchange", there);
+  there();
+}
 addEventListener("hashchange", () => { if (/^#s\d+$/.test(location.hash)) { const d = $("details.sources"); if (d) d.open = true; } });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rooms.forEach(r => r.settle && r.settle()));
 
