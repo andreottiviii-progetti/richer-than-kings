@@ -1,4 +1,5 @@
 document.documentElement.classList.add("js");
+if (matchMedia("(min-width:900px)").matches) document.documentElement.classList.add("wide");      // before the first paint: nothing slides away while the page opens
 /* the list of rooms opens under the bar */
 document.addEventListener("DOMContentLoaded", () => {
   const b = document.querySelector(".bar .rooms"), list = document.getElementById("roomlist");

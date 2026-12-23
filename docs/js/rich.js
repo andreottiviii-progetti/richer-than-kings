@@ -90,9 +90,11 @@ function preview(box) {
     if (no) dark.push(f.querySelector("b").textContent);
   });
   const n = faces.length, name = box.dataset.name;
+  const crowned = faces.filter(f => f.dataset.ruler === "1"), lit = faces.filter(f => !f.classList.contains("dark")).map(f => f.querySelector("b").textContent);
   const dated = box.dataset.safe === "1" && box.dataset.year !== "";
-  v1.textContent = !dark.length ? (dated ? `${name}: in some form, it existed in the lifetime of every one of these rulers.` : `${name}: it has no single date of invention, so no portrait goes dark.`)
-    : dark.length === n ? `${name}: not one of these rulers could have it at any price.`
+  v1.textContent = !dark.length ? (dated ? `${name}: in some form, it existed in the lifetime of every one of these ${say(n)}.` : `${name}: it has no single date of invention, so no portrait goes dark.`)
+    : dark.length === n ? `${name}: not one of these ${say(n)} could have it at any price.`
+    : crowned.length < n && crowned.every(f => f.classList.contains("dark")) ? `${name}: not one of the ${say(crowned.length)} rulers could have it at any price. ${list(lit)} lived to see it.`
     : `${name}: ${list(dark)} could not have it.`;
   v2.textContent = dark.length && +box.dataset.year > 0 && box.dataset.safe === "1" ? `It did not exist before ${box.dataset.year}.` : "";
 }
