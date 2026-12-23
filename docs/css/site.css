@@ -95,20 +95,34 @@ table.data td.low{font-weight:700;background:#ededed}
 .row .head p{font-size:clamp(17px,1.3vw,21px);line-height:1.32;max-width:30em}
 .strips{display:flex;gap:6px;list-style:none}
 .strip{flex:1 1 0;display:flex;flex-direction:column;transition:flex-grow .6s cubic-bezier(.6,.02,.15,1)}
-.strip:hover,.strip:focus{flex-grow:2.2;outline:0}
+.strip:hover,.strip:focus,.strip:focus-within{flex-grow:2.2;outline:0}
+.strip a.pic{display:block;position:relative;cursor:zoom-in}
+.strip a.pic:focus-visible{outline:3px solid #fff;outline-offset:-5px;box-shadow:0 0 0 2px var(--ink) inset}
+.strip .openmark{position:absolute;right:8px;top:8px;width:28px;height:28px;background:#fff;fill:none;stroke:var(--ink);stroke-width:1.8}
+.strip a.pic:hover .openmark,.strip a.pic:focus .openmark{background-color:#ffd400}
+dialog.big{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--wall,#111);color:var(--ink);overflow:hidden}
+dialog.big[open]{display:flex;flex-direction:column}
+dialog.big::backdrop{background:none}
+dialog.big .see{flex:1 1 0;min-height:0;padding:28px;display:flex;align-items:center;justify-content:center}
+dialog.big img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+dialog.big .say{flex:none;background:#fff;display:flex;gap:8px 28px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;padding:12px 32px 14px;font-size:15px;line-height:1.35}
+dialog.big .say p{margin:0;flex:1 1 320px;max-width:62em}
+dialog.big:focus{outline:0}
+dialog.big .say a,dialog.big .say button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:6px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
 .strip .pic{height:min(52vh,560px);min-height:300px;overflow:hidden}
 .strip .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .strip .pic.none{background:#fff;color:var(--ink);display:flex;align-items:flex-end;padding:0 12px 10px}
 .strip .pic.none b{font-size:clamp(26px,2.6vw,46px);font-weight:330;line-height:1;letter-spacing:-.02em}
 .strip:first-child .pic.none{padding-left:32px}
 .strip .cap{padding:14px 12px 0;min-height:176px;overflow:hidden}
+.wide .strip .cap{height:240px}                       /* always the same: a square that grows under the mouse does not move the page */
 .strip:first-child .cap{padding-left:32px}
 .strip .year{display:block;font-size:18px;line-height:1.1}
 .strip .big{font-size:clamp(40px,4.2vw,84px);line-height:1.08;font-weight:300;letter-spacing:-.03em}
 .strip .unit{font-size:19px;margin-left:6px;white-space:nowrap}
 .strip .est{display:block;margin:0}
 .strip .work{display:block;font-size:14px;line-height:1.25;margin-top:8px;max-width:22em;opacity:0;transition:opacity .3s}
-.strip:hover .work,.strip:focus .work{opacity:1}
+.strip:hover .work,.strip:focus .work,.strip:focus-within .work{opacity:1}
 .row.n8 .big,.row.n9 .big{font-size:clamp(34px,3.3vw,64px)}
 .row.n8 .unit,.row.n9 .unit{display:block;margin:0;font-size:17px}
 
@@ -464,6 +478,7 @@ table caption.skipcap,.vh{position:absolute;width:1px;height:1px;margin:0;paddin
 .wide .scroll{overflow-x:visible}
 table.all{width:100%;table-layout:auto}
 table.all td.who{max-width:230px;white-space:normal}
+table.all td small{display:block;font-size:12.5px;line-height:1.25;white-space:normal;width:112px;margin-left:calc(100% - 112px);color:#444}
 .page .sources{padding-left:32px;padding-right:32px}
 /* a story with nothing to point at: the paintings step back, the words lead */
 .wide .room.plain .canvas img{filter:brightness(.78) saturate(.9);transition:filter .8s}
@@ -744,3 +759,5 @@ html:not(.wide) .jump strong{font-weight:700}
 .wide .title.free{left:var(--tl);top:var(--tt);right:auto;width:var(--tw)}
 .wide .title.free h1,.wide .title.free h2{font-size:clamp(34px,3.3vw,64px)}
 .wide .title.free p{font-size:clamp(16px,1.2vw,21px);line-height:1.32;margin-top:12px}
+@media (max-width:760px){dialog.big .see{padding:12px}dialog.big .say{padding:10px 16px 14px}dialog.big .say p{flex:1 1 100%}}
+@media (max-width:1200px){.wide .strip .cap{height:270px}}

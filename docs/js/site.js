@@ -449,6 +449,41 @@ if (wide) {
   });
 }
 
+/* ---------- a square of a row of time opens the whole picture its detail comes from ---------- */
+let big = null;
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a.opens");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !window.HTMLDialogElement) return;
+  e.preventDefault();
+  if (!big) {
+    big = document.createElement("dialog");
+    big.className = "big"; big.tabIndex = -1;
+    document.body.append(big);
+    big.addEventListener("click", x => { if (!x.target.closest("img,.say") || x.target.closest("button")) big.close(); });
+    big.addEventListener("keydown", x => x.stopPropagation());          // Esc closes the picture, and nothing behind it
+    const still = x => { if (!x.touches || x.touches.length < 2) x.preventDefault(); };
+    big.addEventListener("wheel", still, { passive: false });            // the page behind does not move
+    big.addEventListener("touchmove", still, { passive: false });
+  }
+  const see = document.createElement("div"), im = document.createElement("img"), say = document.createElement("div"), p = document.createElement("p"), back = document.createElement("button");
+  see.className = "see"; say.className = "say";
+  im.src = a.getAttribute("href"); im.alt = a.dataset.credit; im.width = a.dataset.w; im.height = a.dataset.h;
+  p.textContent = a.dataset.credit + (a.dataset.note ? " " + a.dataset.note : "");
+  say.append(p);
+  if (a.dataset.story) {
+    const s = document.createElement("a");
+    s.href = a.dataset.story; s.textContent = "Read the story: " + a.dataset.tale;
+    s.addEventListener("click", () => big.close());
+    say.append(s);
+  }
+  back.type = "button"; back.textContent = "Step back"; say.append(back);
+  see.append(im); big.replaceChildren(see, say);
+  big.style.setProperty("--wall", a.dataset.ground);
+  big.setAttribute("aria-label", a.dataset.credit);
+  big.showModal();
+  big.focus({ preventScroll: true });
+});
+
 /* ---------- the small numbers: each opens its source ---------- */
 let pop = null;
 const shut = () => { if (pop) { pop.remove(); pop = null; } };
