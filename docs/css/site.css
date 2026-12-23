@@ -740,3 +740,7 @@ html:not(.wide) .jump strong{font-weight:700}
 .piece .work[hidden]{display:none}
 /* the sources of a label that states something */
 .plate .refn{font-size:.66em;font-weight:700;margin-left:3px;vertical-align:super;line-height:0}
+/* a title set where the painting leaves room for it */
+.wide .title.free{left:var(--tl);top:var(--tt);right:auto;width:var(--tw)}
+.wide .title.free h1,.wide .title.free h2{font-size:clamp(34px,3.3vw,64px)}
+.wide .title.free p{font-size:clamp(16px,1.2vw,21px);line-height:1.32;margin-top:12px}

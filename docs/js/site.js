@@ -59,16 +59,16 @@ class Room {
     this.anchor = (el.dataset.anchor || "50 50").split(" ").map(Number);
     this.view = el.dataset.view ? el.dataset.view.split(" ").map(Number) : null;
     this.tiles = JSON.parse(el.dataset.tiles || "[]"); this.cols = +el.dataset.cols || 1; this.key = el.dataset.key; this.made = {};
-    this.tags = $$(".tag", el).map(a => { const f = a.dataset.f.split(" ").map(Number); return { a, slug: a.hash.slice(1), x: f[0], y: f[1], h: f[2], asp: f[3] || 1.15 }; });
+    this.tags = $$(".tag", el).map(a => { const f = a.dataset.f.split(" ").map(Number); return { a, away: a.dataset.away, slug: a.hash.slice(1), x: f[0], y: f[1], h: f[2], asp: f[3] || 1.15 }; });
     this.pieces = $$(".piece", el); this.alts = $$("img.alt", el); this.deep = el.classList.contains("deep");
     this.now = null; this.listing = false; this.focus = null; this.z = 1; this.dx = this.dy = 0;
     this.tags.forEach(t => {
-      t.a.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); go(t.slug); });
+      t.a.addEventListener("click", e => { if (t.away) return; e.preventDefault(); e.stopPropagation(); go(t.slug); });      // a story of another chapter: a plain link
       for (const k of ["focus", "pointerenter"]) t.a.addEventListener(k, () => this.point(t));
       for (const k of ["blur", "pointerleave"]) t.a.addEventListener(k, () => this.point(null));
     });
     if (this.tags.length) {
-      this.canvas.addEventListener("click", e => { if (this.moved || this.isOpen()) return; const t = this.under(e); if (t) go(t.slug); });
+      this.canvas.addEventListener("click", e => { if (this.moved || this.isOpen()) return; const t = this.under(e); if (t) t.away ? location.assign(t.a.href) : go(t.slug); });
     }
     const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
     if (back) back.onclick = () => go(this.deep ? lastStory : origin && this.now && origin.story === this.now.id ? origin.from : this.id);
@@ -225,7 +225,7 @@ class Room {
     this.alts.forEach(a => a.classList.toggle("on", a.dataset.for === target.id));
     const mine = this.alts.some(a => a.dataset.for === target.id);        // the story has a work of its own: it is shown in place of the room
     this.el.classList.toggle("ownwork", mine);
-    const t = mine ? null : this.tags.find(t => t.slug === target.id);
+    const t = mine ? null : this.tags.find(t => !t.away && t.slug === target.id);
     this.focus = t || null; this.z = 1; this.dx = this.dy = 0;
     this.el.classList.toggle("plain", !t && !this.alts.some(a => a.dataset.for === target.id) && !this.deep);   // a story with nothing to point at: the painting steps back
     const order = this.pieces, n = order[(order.indexOf(target) + 1) % order.length];
@@ -443,6 +443,10 @@ if (wide) {
     if (e.key === "ArrowLeft") r.step(-1);
   });
   if (location.hash) requestAnimationFrame(route);
+  addEventListener("load", () => {                   // a story opened by its address: once the pictures are in, the room is put back in its place
+    const r = rooms.find(x => x.isOpen());
+    if (r) (r.canvas ? r.el : $(".hung", r.el)).scrollIntoView({ block: "start" });
+  });
 }
 
 /* ---------- the small numbers: each opens its source ---------- */
