@@ -27,6 +27,25 @@ if (!wide) {                                   /* a narrow screen: title and key
   };
   addEventListener("hashchange", there);
   there();
+  const apart = () => $$(".canvas").forEach(c => {            /* squares at least 34 px apart, centre to centre, and inside the painting */
+    const tags = $$(".tag", c), W = c.clientWidth, H = c.clientHeight;
+    if (tags.length < 2 || !W || !H) return;
+    const pts = tags.map(t => { const f = t.dataset.f.split(" ").map(Number); return [f[0] / 100 * W, f[1] / 100 * H]; });
+    for (let k = 0; k < 60; k++) {
+      let moved = false;
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        let dx = pts[j][0] - pts[i][0], dy = pts[j][1] - pts[i][1], d = Math.hypot(dx, dy);
+        if (d >= 34) continue;
+        if (d < .5) { dx = 1; dy = 0; d = 1; }
+        const push = (34.5 - d) / 2;
+        pts[i][0] -= dx / d * push; pts[i][1] -= dy / d * push; pts[j][0] += dx / d * push; pts[j][1] += dy / d * push; moved = true;
+      }
+      pts.forEach(q => { q[0] = Math.min(W - 15, Math.max(15, q[0])); q[1] = Math.min(H - 15, Math.max(15, q[1])); });
+      if (!moved) break;
+    }
+    tags.forEach((t, i) => { t.style.setProperty("--fx", pts[i][0] + "px"); t.style.setProperty("--fy", pts[i][1] + "px"); });
+  });
+  addEventListener("load", apart); addEventListener("resize", apart); apart();
 }
 addEventListener("hashchange", () => { if (/^#s\d+$/.test(location.hash)) { const d = $("details.sources"); if (d) d.open = true; } });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rooms.forEach(r => { if (r.settle) r.settle(); if (r.level) r.level(); }));
@@ -133,8 +152,8 @@ class Room {
     if (this.focus) {
       const f = this.focus;
       if (f.box) {                                  // a route on a map: fit its box
-        s = clamp(Math.min((V - this.ax) * .8 / (f.box[2] / 100 * this.w), H * .62 / (f.box[3] / 100 * this.h)), 1, 3.4);
-        tx = (this.ax + V) / 2 - s * (f.box[0] + f.box[2] / 2) / 100 * this.w; ty = H * .56 - s * (f.box[1] + f.box[3] / 2) / 100 * this.h;
+        s = clamp(Math.min((V - this.ax) * .74 / (f.box[2] / 100 * this.w), H * .5 / (f.box[3] / 100 * this.h)), 1, 3.4);   // the title sits at the foot: the route keeps clear of it
+        tx = (this.ax + V) / 2 - s * (f.box[0] + f.box[2] / 2) / 100 * this.w; ty = H * .4 - s * (f.box[1] + f.box[3] / 2) / 100 * this.h;
         tx = clamp(tx, V - s * this.w, this.ax); ty = clamp(ty, H - s * this.h, 0);
       } else {                                      // a thing in a painting
         s = Math.max(H / (f.h / 100 * this.h) * this.z, (V - P) / this.w, H / this.h);
@@ -204,7 +223,9 @@ class Room {
     this.pieces.forEach(p => p.classList.toggle("on", p === target));
     this.now = target;
     this.alts.forEach(a => a.classList.toggle("on", a.dataset.for === target.id));
-    const t = this.tags.find(t => t.slug === target.id);
+    const mine = this.alts.some(a => a.dataset.for === target.id);        // the story has a work of its own: it is shown in place of the room
+    this.el.classList.toggle("ownwork", mine);
+    const t = mine ? null : this.tags.find(t => t.slug === target.id);
     this.focus = t || null; this.z = 1; this.dx = this.dy = 0;
     this.el.classList.toggle("plain", !t && !this.alts.some(a => a.dataset.for === target.id) && !this.deep);   // a story with nothing to point at: the painting steps back
     const order = this.pieces, n = order[(order.indexOf(target) + 1) % order.length];
@@ -219,7 +240,7 @@ class Room {
   list() {
     this.point(null);
     this.listing = true; this.now = null; this.focus = null; this.el.classList.remove("plain");
-    this.alts.forEach(a => a.classList.remove("on"));
+    this.alts.forEach(a => a.classList.remove("on")); this.el.classList.remove("ownwork");
     this.pieces.forEach(p => p.classList.remove("on"));
     this.el.classList.add("open", "listing");
     this.look();
@@ -235,7 +256,7 @@ class Room {
   close() {
     if (this.map) this.route(null);
     if (this.deep) { this.el.classList.remove("shown"); if (!rooms.some(r => r.deep && r.el.classList.contains("shown"))) root.classList.remove("deepopen"); }
-    this.alts.forEach(a => a.classList.remove("on"));
+    this.alts.forEach(a => a.classList.remove("on")); this.el.classList.remove("ownwork");
     if (!this.isOpen()) return;
     this.el.classList.remove("open", "listing");
     this.now = null; this.focus = null; this.listing = false; this.el.classList.remove("plain");
@@ -359,6 +380,13 @@ if (wide) {
   const fit = () => rooms.forEach(r => { if (!r.el.clientWidth) return; r.el.classList.add("still"); r.size(); void r.el.offsetWidth; r.el.classList.remove("still"); });
   fit();
   addEventListener("resize", fit);
+  /* a story longer than its column says so: a fade and two words above the steps, until the end is reached */
+  const below = p => p.classList.toggle("long", p.scrollTop + p.clientHeight < p.scrollHeight - 14);
+  $$(".room .panel").forEach(p => {
+    p.addEventListener("scroll", () => below(p), { passive: true });
+    new MutationObserver(() => requestAnimationFrame(() => below(p))).observe(p.closest(".room"), { attributes: true, attributeFilter: ["class"], subtree: true });
+  });
+  addEventListener("resize", () => $$(".room .panel").forEach(below));
   addEventListener("hashchange", route);
   addEventListener("keydown", e => {
     if (e.target.matches("input,select,textarea")) return;

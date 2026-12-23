@@ -9,6 +9,8 @@ const faces = $$(".face");
 const v1 = document.querySelector(".verdict .v1"), v2 = document.querySelector(".verdict .v2");
 const how = v1.textContent;
 const sum = document.querySelector(".rnumbers .sum");
+const tally = document.querySelector(".tally"), mini = tally && tally.querySelector(".mini"), tsay = tally && tally.querySelector(".say");
+if (mini) faces.forEach(f => { const i = f.querySelector("img"), m = document.createElement("i"); if (i) m.style.backgroundImage = `url("${i.getAttribute("src")}")`; mini.append(m); });
 const rows = $$(".things tbody tr");
 const card = document.querySelector(".rcard"), body = document.querySelector(".rcard .rbody");
 const say = n => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] || String(n);
@@ -25,6 +27,12 @@ function update() {
     f.classList.toggle("dark", k > 0);
     f.querySelector("i").textContent = k ? `could not have ${k} of your ${n}` : "";
   });
+  if (tally) {                                   /* a narrow screen: the count and the portraits stay in sight, in a band at the foot */
+    tally.hidden = !n;
+    [...mini.children].forEach((m, i) => m.classList.toggle("dark", faces[i].classList.contains("dark")));
+    const all = twelve.filter(f => !f.classList.contains("dark")).length;
+    tsay.textContent = `${n} ticked: ${all ? say(all) : "none"} of the ${say(twelve.length)} rulers could have had ${n === 1 ? "it" : "them all"}. See the portraits`;
+  }
   const none = on.filter(b => twelve.every(f => f.dataset.no.split(" ").includes(b.value)));
   if (!n) { v1.textContent = how; v2.textContent = ""; }
   else {
@@ -39,9 +47,11 @@ function update() {
   if (sum) {
     if (!n) sum.textContent = "";
     else {
-      const priced = on.filter(b => b.dataset.h), later = on.filter(b => !b.dataset.h && b.dataset.safe === "1" && +b.dataset.year > 1805);
+      const priced = on.filter(b => b.dataset.h), later = on.filter(b => !b.dataset.h && b.dataset.safe === "1" && +b.dataset.year > 1805 && !b.dataset.state);
+      const states = on.filter(b => !b.dataset.h && b.dataset.state);      // a long life is not a thing that was missing from the shops
       let t = priced.length ? `${say(priced.length).replace(/^./, c => c.toUpperCase())} of your ${say(n)} things had a price around 1800: the table gives each in hours of a labourer’s work, then and now.` : `None of your ${say(n)} things has a price in hours of work around 1800 in our table.`;
       if (later.length) t += ` ${say(later.length).replace(/^./, c => c.toUpperCase())} had no price because ${later.length === 1 ? "it" : "they"} did not exist: ${list(later.map(b => low(b.dataset.name)))}.`;
+      if (states.length) t += ` ${say(states.length).replace(/^./, c => c.toUpperCase())} ${states.length === 1 ? "is not a thing with a price but a condition of life" : "are not things with a price but conditions of life"}: ${list(states.map(b => low(b.dataset.name)))}.`;
       sum.textContent = t;
     }
   }
