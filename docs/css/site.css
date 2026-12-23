@@ -603,3 +603,5 @@ html:not(.wide) .key strong{font-weight:700}
 /* a quiet work is never shown large */
 .wide .pictures.open .plate.on.quiet{flex:0 0 clamp(200px,20vw,300px)}
 .wide .pictures.open .plate.on.quiet img{object-position:var(--pos)}
+/* a work shown entire when its story is open: nothing of it is cut */
+.wide .pictures.open .plate.on.entire img{object-fit:contain;background:var(--wall)!important}
