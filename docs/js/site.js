@@ -10,6 +10,11 @@ mq.addEventListener("change", () => { if ($(".room")) location.reload(); else ro
 const wide = root.classList.contains("wide");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
+const renamed = () => {                              // an address of before: the same story, under its new name
+  const t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (t && t.classList.contains("was")) history.replaceState(null, "", "#" + t.closest(".piece").id);
+};
+addEventListener("hashchange", renamed); renamed();
 const rooms = [];
 if (!wide) {                                   /* a narrow screen: title and key figure, the story opens at a touch */
   const set = (a, open) => { a.classList.toggle("folded", !open); $("h2", a).setAttribute("aria-expanded", String(open)); };
