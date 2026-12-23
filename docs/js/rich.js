@@ -8,7 +8,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const hr = document.querySelector(".hr"), wall = document.querySelector(".hr .faces");
 const boxes = $$("input[type=checkbox]", form), faces = $$(".face", wall);
 const count = document.querySelector(".hr-count .count"), prev = document.querySelector(".hr-count .prev");
-const nothing = count.textContent, idle = prev.textContent;
+const nothing = count.textContent;
 const crowned = faces.filter(f => f.dataset.ruler === "1");
 const rows = $$(".things tbody tr"), sum = document.querySelector(".rnumbers .sum");
 const card = document.querySelector(".hr .rcard"), body = card.querySelector(".rbody"), groupsNav = document.querySelector(".hr-groups");
@@ -32,11 +32,12 @@ function restore() {
 function update() {
   const on = boxes.filter(b => b.checked), ids = on.map(b => b.value), n = ids.length;
   boxes.forEach(b => b.closest(".pick").classList.toggle("on", b.checked));
+  wall.classList.toggle("counting", n > 0);
   faces.forEach(f => {
     const k = ids.filter(i => no(f).includes(i)).length;
     f.style.setProperty("--d", k ? (.35 + .65 * k / n).toFixed(3) : "0");       // one thing missing is already seen; all of them, darker
     f.classList.toggle("dark", k > 0);
-    f.querySelector("i").textContent = k ? `${k} of ${n}` : "";
+    f.querySelector("i").textContent = !k ? "" : n === 1 ? "went without it" : `went without ${k} of your ${n} things`;
     f.setAttribute("aria-label", f.querySelector(".full").textContent + (n ? `: never had ${k} of your ${n}` : ""));
   });
   const none = on.filter(b => crowned.every(f => no(f).includes(b.value))).length;
@@ -72,15 +73,18 @@ function update() {
 
 /* pointing at one thing: the wall answers for that thing alone; the count stays where it is */
 function preview(box) {
-  if (!box) { wall.classList.remove("previewing"); faces.forEach(f => f.classList.remove("pv")); prev.textContent = idle; return; }
+  if (!box) { wall.classList.remove("previewing"); faces.forEach(f => f.classList.remove("pv")); prev.textContent = ""; return; }
   wall.classList.add("previewing");
   faces.forEach(f => f.classList.toggle("pv", no(f).includes(box.value)));
   prev.textContent = `${box.dataset.name}: ${box.closest(".pick").querySelector(".ans").textContent}`;
 }
+let wait = 0;
+const soon = box => { clearTimeout(wait); wait = setTimeout(() => preview(box), 110); };
 $$(".pick", form).forEach(l => {
   const box = l.querySelector("input");
-  l.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") preview(box); });
-  l.addEventListener("pointerleave", () => preview(null));
+  /* a mouse that only passes over the list does not make the wall flicker: the answer comes where it stops for a moment */
+  l.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") soon(box); });
+  l.addEventListener("pointerleave", () => soon(null));
   box.addEventListener("focus", () => { if (box.matches(":focus-visible")) preview(box); });
   box.addEventListener("blur", () => preview(null));
 });
@@ -126,7 +130,6 @@ $$(".g-all", form).forEach(b => b.addEventListener("click", () => {
   inside.forEach(x => { x.checked = !all; });
   update();
 }));
-form.addEventListener("submit", e => e.preventDefault());
 form.addEventListener("change", update);
 document.querySelector(".hr-count .t-none").onclick = () => { boxes.forEach(b => { b.checked = false; }); update(); };
 addEventListener("pageshow", () => { restore(); update(); if (/^#r-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); });

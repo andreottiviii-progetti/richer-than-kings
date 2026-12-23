@@ -368,25 +368,37 @@ class Wall {
 }
 
 /* ---------- a story opened from a picture that is elsewhere in the page ---------- */
-let origin = null;                                   // { story, from: the room or wall one came from, img: the picture chosen on a wall }
+let origin = null;                                   // { story, from: the room or wall one came from, img: the picture chosen there }
 document.addEventListener("click", e => {
   const a = e.target.closest ? e.target.closest("a[data-from]") : null;
   if (!a) return;
-  const im = a.querySelector("img");
+  const im = a.querySelector("img"), src = im ? im.getAttribute("src") : a.dataset.img, credit = a.dataset.credit;
   origin = { story: a.hash.slice(1), from: a.dataset.from,
-             img: im ? { src: im.getAttribute("src"), alt: im.alt, pos: a.style.getPropertyValue("--focus") || "50% 50%", quiet: a.classList.contains("quiet"),
-                         entire: a.classList.contains("entire") || a.classList.contains("fit") } : null };
+             img: src && credit ? { src, credit, pos: im ? a.style.getPropertyValue("--focus") || "50% 50%" : "50% 50%", f: im ? null : a.dataset.f.split(" ").map(Number), ratio: im ? 0 : +a.closest(".room").dataset.ratio,
+                                    quiet: a.classList.contains("quiet"), entire: a.classList.contains("entire") || a.classList.contains("fit") } : null };
 }, true);
-function guest(room, o) {                            // the picture chosen on a wall is shown beside the story, with its credit
-  if (room.g) { room.g.forEach(x => x.remove()); room.g = null; room.el.classList.remove("guested"); }
-  if (!o) return;
+function guest(room, o) {                            // the picture one came from is shown beside the story, and the caption is always its own
+  if (room.g) { room.g.forEach(x => x.remove()); room.g = null; room.el.classList.remove("guested"); $$(".work[hidden]", room.el).forEach(w => { w.hidden = false; }); }
+  if (!o || !room.now) return;
   const host = $(".stage", room.el) || $(".hung", room.el);
   if (!host) return;
-  const im = document.createElement("img"), c = document.createElement("p");
+  const im = document.createElement("img"), c = document.createElement("div"), own = $(".work", room.now), w = document.createElement("p");
+  if (own && (own.dataset.img === o.src || o.credit.includes(own.dataset.name))) return;      // the same picture: the story already shows it
   im.className = "alt on guest" + (o.quiet ? " quiet" : o.entire ? " entire" : "");
-  im.src = o.src; im.alt = o.alt; im.style.objectPosition = o.pos;
-  c.className = "guestcredit"; c.textContent = o.alt;
-  host.append(im, c); room.g = [im, c]; room.el.classList.add("guested");
+  im.src = o.src; im.alt = o.credit; im.style.objectPosition = o.pos;
+  c.className = "guestcredit"; c.innerHTML = "<p></p>"; c.firstChild.textContent = o.credit;
+  w.className = "work"; w.textContent = o.credit;
+  if (own) {                                         // the picture the story speaks of, one touch away
+    const b = document.createElement("button"), t = document.createElement("img"), s = document.createElement("span");
+    b.type = "button"; b.className = "ownpic"; t.src = own.dataset.img; t.alt = ""; s.textContent = "The picture this story speaks of: " + own.dataset.name;
+    b.append(t, s); b.onclick = () => { if (origin) origin.img = null; guest(room, null); room.panel.focus({ preventScroll: true }); };
+    c.append(b); own.hidden = true; own.before(w);
+  } else room.now.append(w);
+  host.append(im, c); room.g = [im, c, w];
+  if (o.f) {                                         // a thing of a room: the picture is moved so that the thing is in the middle, as far as its edges allow
+    const at = (f, v) => v >= 1 ? 50 : clamp((f - v * 50) / (1 - v), 0, 100), box = im.clientWidth / (im.clientHeight || 1);
+    im.style.objectPosition = `${at(o.f[0], box / o.ratio)}% ${at(o.f[1], o.ratio / box)}%`;
+  } room.el.classList.add("guested");
 }
 
 /* ---------- which story the address asks for ---------- */

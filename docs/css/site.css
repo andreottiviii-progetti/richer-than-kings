@@ -369,7 +369,7 @@ table.credits th,table.credits td{white-space:normal;text-align:left}
 .rcard li.tk{font-weight:700}
 .rcard li.tk::before{content:"";display:inline-block;width:9px;height:9px;background:var(--ink);margin-right:8px}
 .rcard .work,.ruler .work{font-size:14.5px;line-height:1.3;margin-top:18px}
-.rnumbers h2,.versus h2,.stories h2,.reverse h2,.rulers h2,.ladder h2{font-size:clamp(38px,3.7vw,68px)}
+.rnumbers h2,.rulers h2,.ladder h2{font-size:clamp(38px,3.7vw,68px)}
 .rnumbers .sum{font-size:clamp(22px,2vw,32px);line-height:1.22;font-weight:330;max-width:34em;margin:20px 0 0}
 .rnumbers .sum:empty{display:none}
 .things th .inv{display:block;font-weight:430;font-size:13.5px;line-height:1.25;margin-top:2px}
@@ -380,43 +380,14 @@ table.credits th,table.credits td{white-space:normal;text-align:left}
 .things .srcs{min-width:0}
 .things tr[hidden]{display:none}
 table caption.skipcap,.vh{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.versus{background:#fff;padding-bottom:50px}
-.vhead{display:grid;grid-template-columns:1fr 1fr;height:min(56vh,560px);min-height:320px}
-.vk{position:relative;overflow:hidden}
-.vk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
-.vk span,.vy span{position:absolute;left:0;top:0;background:#fff;padding:14px 26px 18px 32px;font-size:clamp(40px,4.6vw,86px);font-weight:330;line-height:1;letter-spacing:-.014em}
-.vy{position:relative;border-top:6px solid #fff}
-.vy span{left:0;padding-left:32px}
-.vtext{padding:40px 32px 26px}
-.vtext p{font-size:clamp(19px,1.5vw,24px);line-height:1.36;max-width:40em;margin-top:16px}
-.vrows{width:calc(100% - 64px);margin:0 32px;table-layout:fixed}
-.vs td,.vs th{padding:16px 0 18px;border-top:1px solid var(--line);vertical-align:top;font-weight:430}
-.vs .d{width:clamp(180px,21vw,330px);padding-left:28px;padding-right:28px}
-.vrows thead.vh{position:absolute;left:-999em}
-.vs .k{text-align:right}
-.vs b{font-size:clamp(20px,1.75vw,28px);line-height:1.16;font-weight:330}
-.vs .y b{font-weight:700}
 .kingwins .y b{font-weight:330}
 .kingwins .k b{font-weight:700}
-.vs small{display:block;font-size:15px;line-height:1.3;margin-top:5px}
-.vs td.d{text-align:center;font-size:17px;line-height:1.2;padding-top:20px}
-.vs td.d strong{display:block;font-weight:700}
-.vs details{font-weight:430;font-size:14.5px;line-height:1.32;margin-top:8px}
-.vs summary{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;list-style:none}
-.vs summary::-webkit-details-marker{display:none}
-.vs details p{margin-top:6px;text-align:left}
-.vsub{font-size:clamp(30px,2.8vw,48px);font-weight:330;padding:60px 32px 18px}
-.cases{list-style:none;columns:2 420px;column-gap:56px;margin-top:26px;max-width:1500px}
-.cases li{break-inside:avoid;padding:14px 0 16px;border-top:1px solid var(--line);font-size:19px;line-height:1.36}
-.cases b{display:block;font-size:22px;line-height:1.12;margin-bottom:4px}
-.cases small{display:block;font-size:15px;line-height:1.3;margin-top:6px}
 .rgrid{columns:3 340px;column-gap:52px;margin-top:30px}
 .ruler{break-inside:avoid;margin-bottom:46px}
 .ruler h2{font-size:34px;margin-top:0}
 .ladder table{max-width:820px}
 .ladder td,.ladder th{white-space:normal}
 .js .wide-only{display:block}
-@media (max-width:899px){.vs td,.vs th{display:block;width:auto!important;padding:4px 0!important;border:0;text-align:left!important}.vs td.d{border-top:1px solid var(--line);padding-top:14px!important}.vrows{width:calc(100% - 32px);margin:0 16px}.vhead{grid-template-columns:1fr 1fr;height:240px;min-height:0}.vrows,.vtext,.vsub{padding-left:16px;padding-right:16px}}
 
 /* ---- the notice on rights, a work taken down ---- */
 .notice{font-size:14.5px;line-height:1.4;max-width:62em;margin-top:34px}
@@ -494,8 +465,6 @@ table caption.skipcap,.vh{position:absolute;width:1px;height:1px;margin:0;paddin
 table.all{width:100%;table-layout:auto}
 table.all td.who{max-width:230px;white-space:normal}
 .page .sources{padding-left:32px;padding-right:32px}
-.vy{overflow:hidden}
-.vy img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 18%}
 /* a story with nothing to point at: the paintings step back, the words lead */
 .wide .room.plain .canvas img{filter:brightness(.78) saturate(.9);transition:filter .8s}
 .wide .pictures.open.loose:not(.listing) .plate img{filter:brightness(.78) saturate(.9)}
@@ -579,12 +548,10 @@ html:not(.wide) .key strong{font-weight:700}
   background:linear-gradient(rgba(255,255,255,0),#fff 72%)}
 /* How rich: the line of instructions and the count, in small type above the list */
 /* the column begins at its very top, so that nothing shows above the line when the list is scrolled under it */
-.vk small,.vy small{position:absolute;left:0;bottom:0;background:#fff;color:var(--ink);font-size:13.5px;line-height:1.25;padding:6px 14px 7px 32px;max-width:86%}
 table.data .yr{font-size:12.5px;font-weight:430;margin-left:3px}
 table.data.said{margin-bottom:34px}
 table.data.said td{white-space:normal;text-align:left}
 @media (max-width:899px){
-  .vk small,.vy small{padding-left:16px;font-size:12.5px}
   /* the page of numbers: the name stays, the numbers come at once */
   table.data.all .for,table.data.all .chap{display:none}
   table.data.all tbody th,table.data.all thead th:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:0;width:38vw;max-width:38vw;padding-right:10px}
@@ -642,8 +609,7 @@ html:not(.wide) .jump strong{font-weight:700}
 .face img{display:block;width:100%;object-fit:cover;transition:filter .2s;filter:grayscale(var(--d,0)) brightness(calc(1 - .42*var(--d,0)))}
 .faces.previewing .face img{filter:none}
 .faces.previewing .face.pv img{filter:grayscale(1) brightness(.52)}
-.face i{position:absolute;left:0;top:0;background:var(--ink);color:#fff;font-style:normal;font-weight:700;line-height:1}
-.face i:empty{display:none}
+.face .who i{font-style:normal;font-weight:430}
 .face .who b{display:block}
 .face.sel img{filter:none!important}.face.sel .who{background:var(--ink)!important;color:#fff}.face.sel{outline:6px solid var(--ink);outline-offset:-6px;z-index:1}
 .face.sel::after{content:"";position:absolute;inset:0;border:6px solid var(--ink);pointer-events:none}
@@ -652,6 +618,7 @@ html:not(.wide) .jump strong{font-weight:700}
 .hr-count{display:flex;align-items:center;gap:4px 16px;overflow:hidden}
 .hr-count .count{font-weight:700;margin:0}
 .hr-count .prev{margin:0}
+.hr-count .prev:empty{visibility:hidden}
 .hr-count button{flex:none;margin-left:auto;border:0;background:none;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;padding:12px 0;min-height:44px}
 .hr-groups{display:flex;flex-wrap:wrap;gap:0 18px;background:#fff;font-size:16px}
 .hr-groups a{padding:10px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;white-space:nowrap}
@@ -684,12 +651,12 @@ html:not(.wide) .jump strong{font-weight:700}
   .hr-wall{grid-area:1/2/3/3;top:var(--bar);height:var(--room);min-height:420px}
   .faces{flex:1;min-height:0;gap:6px;grid-template-rows:repeat(2,minmax(0,1fr))}
   .face img{position:absolute;inset:0;height:100%}
-  .face i{font-size:clamp(22px,1.9vw,34px);padding:8px 12px 10px}
+  .face .who i{display:block;font-size:14.5px;line-height:1.2;margin-top:2px}.faces.counting .who i{min-height:2.4em}
   .face .who{position:absolute;left:0;bottom:0;background:#fff;padding:8px 12px 9px 13px;min-width:62%;max-width:100%}
   .face .who b{font-size:18.5px;line-height:1.08}
   .face .who small{display:block;font-size:14.5px;line-height:1.2;margin-top:2px}
   .face .short{display:none}
-  .faces.previewing .face.pv .who{background:var(--ink);color:#fff}
+
   .face:hover .who b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
   .hr-count{order:-1;flex:none;height:64px;padding:0 32px 0 14px}
   .hr-count .count{flex:none;font-size:21px;line-height:1.15;max-width:52%}
@@ -708,9 +675,8 @@ html:not(.wide) .jump strong{font-weight:700}
 @media (max-width:899px){
   .hr-wall{padding:4px 8px 0;border-bottom:1.5px solid var(--ink)}
   .face img{height:62px}
-  .face i{font-size:12.5px;padding:3px 5px 4px}
-  .face .full,.face .who small,.hr-count .prev{display:none}
-  .face .who b{font-size:12px;line-height:1.2;font-weight:430;letter-spacing:-.035em;padding:1px 0 2px;white-space:nowrap}
+  .face .full,.face .who small,.face .who i,.hr-count .prev{display:none}
+  .face .who b{font-size:11.6px;line-height:1.24;font-weight:430;letter-spacing:-.045em;padding:1px 0 2px;white-space:nowrap}
   .hr-count{height:44px;padding:0 8px}
   .hr-count .count{font-size:16px;line-height:1.15}
   .hr-list{padding:0 16px}
@@ -729,3 +695,46 @@ html:not(.wide) .jump strong{font-weight:700}
   .things td:empty,.things td.none,.things td.srcs{display:none}
   .things .of{display:inline}
 }
+/* =========================================================== You and the king */
+.yk-top{padding:22px 32px 0;display:grid;grid-template-columns:minmax(210px,17vw) minmax(0,1fr);gap:0 32px}
+.yk-title h1{font-size:clamp(38px,3.9vw,74px);line-height:1}
+.yk-title .score{font-size:clamp(20px,1.6vw,28px);line-height:1.25;font-weight:700;margin-top:18px}
+.duo{display:flex;gap:6px;max-width:calc((100vh - 250px)*2.16)}
+.duo figure{min-width:0;margin:0}
+.duo img{display:block;width:100%;height:auto}
+.duo figcaption b{display:block;font-size:clamp(28px,2.4vw,44px);font-weight:330;line-height:1.05;margin-top:10px}
+.duo figcaption small{display:block;font-size:13.5px;line-height:1.3;margin-top:5px}
+.yk{padding:46px 32px 10px}
+.yk h2{font-size:clamp(34px,3.2vw,60px);padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.vsrow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);gap:8px 40px;padding:20px 0 22px;border-bottom:1px solid var(--line)}
+.vsrow h3{font-size:clamp(23px,1.75vw,31px);font-weight:430;line-height:1.1;letter-spacing:-.008em}
+.vsrow .limit{font-size:15.5px;line-height:1.35;color:#555;margin-top:7px}
+.vsrow .story{margin-top:4px;font-size:15.5px}
+.vsrow .story a{display:inline-block;padding:7px 0}
+.vsrow .lab{display:block;font-size:14px;line-height:1.2;margin-bottom:5px}
+.vsrow .king>b,.vsrow .you>b{font-size:clamp(20px,1.6vw,28px);line-height:1.18;font-weight:330;letter-spacing:-.006em}
+.vsrow .won>b{font-weight:700}
+.vsrow small{display:block;font-size:15.5px;line-height:1.35;margin-top:6px}
+.yk-mid{margin:44px 0 0}
+.yk-mid img{display:block;width:100%;height:min(64vh,640px);object-fit:cover;object-position:50% 40%}
+.yk-mid figcaption{font-size:13.5px;line-height:1.3;padding:7px 32px 0}
+.yk-on{padding:34px 32px 46px;font-size:22px;font-weight:700}
+.yklink{margin-top:40px}
+@media (max-width:899px){
+  .yk-top{display:block;padding:14px 16px 0}
+  .yk-title .score{margin:8px 0 16px}
+  .yk-mid img{height:auto}
+  .duo{max-width:none}
+  .duo figcaption small{font-size:12.5px}
+  .yk{padding:36px 16px 4px}
+  .vsrow{grid-template-columns:1fr;gap:12px;padding:16px 0 18px}
+  .vsrow .what{display:contents}
+  .vsrow h3{order:1}.vsrow .king{order:2}.vsrow .you{order:3}.vsrow .limit{order:4;margin:0}.vsrow .story{order:5;margin:-8px 0 -8px}
+  .yk-mid figcaption,.yk-on{padding-left:16px;padding-right:16px}
+}
+@media (max-width:499px){.bar nav[aria-label=Pages] a[href="numbers.html"]{display:none}.bar nav[aria-label=Pages]{gap:13px}}
+.guestcredit p{margin:0}
+.ownpic{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;margin-top:8px;padding:8px 0 2px;font-size:15px;line-height:1.3;font-weight:700}
+.guestcredit .ownpic img{display:block;position:static;width:52px!important;height:52px!important;min-height:0;object-fit:cover!important;opacity:1}
+.ownpic:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.piece .work[hidden]{display:none}
