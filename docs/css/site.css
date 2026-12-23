@@ -602,9 +602,9 @@ html:not(.wide) .key strong{font-weight:700}
   .zoom{display:none}
 }
 /* a wall of more than six works: two rows */
-.wide .pictures.two{height:calc(var(--room)*1.72);min-height:1000px}
+.wide .pictures.two{height:calc(var(--room)*(.28 + .72*var(--rows,2)));min-height:calc(500px*var(--rows,2))}
 .wide .pictures.two .hung{flex-wrap:wrap;align-content:stretch}
-.wide .pictures.two .plate{flex:1 1 calc(100%/var(--per) - 8px);height:50%}
+.wide .pictures.two .plate{flex:1 1 calc(100%/var(--per) - 8px);height:calc(100%/var(--rows,2))}
 .wide .pictures.two .plate:hover,.wide .pictures.two .plate:focus{flex-grow:1.5}
 .wide .pictures.two.open{height:var(--room);min-height:600px}
 .wide .pictures.two.open .hung{flex-wrap:nowrap}
@@ -672,3 +672,23 @@ table.data.said td{white-space:normal;text-align:left}
 .piece.pointer .links{margin-top:16px}
 .wide .piece.pointer .key{display:block;font-size:19px;line-height:1.3;margin-top:14px}
 .wide .piece.pointer .key strong{display:block;font-weight:700}
+/* the key figure of a story */
+.piece .text strong{font-weight:680;color:inherit;background:none;text-decoration:none}
+/* a work never cut, not even in the row of a closed wall */
+.plate.fit img{object-fit:contain;object-position:50% 40%;background:var(--wall,#fff)!important}
+@media (max-width:899px){
+  .bar nav{flex-wrap:nowrap}
+  .bar .rooms .cur{display:none}
+}
+/* one click: the picture chosen on a wall, shown beside its story */
+.guestcredit,.jump{display:none}
+.wide img.alt.guest{z-index:4}
+.wide img.alt.quiet{object-fit:scale-down;object-position:50% 50%!important;background:var(--wall)!important;padding:14vh 16vw;box-sizing:border-box}
+.wide .guestcredit{display:block;position:absolute;z-index:5;right:0;bottom:0;max-width:min(62%,640px);margin:0;background:#fff;color:var(--ink);font-size:13px;line-height:1.3;padding:7px 14px 8px}
+.wide .room.guested .zoom{display:none}
+html:not(.wide) .jump{display:block;list-style:none;margin:0;padding:0}
+html:not(.wide) .jump li{counter-increment:pc;border-top:1px solid var(--line)}
+html:not(.wide) .jump a{display:block;position:relative;padding:14px 0 15px 38px;text-decoration:none;font-size:16.5px;line-height:1.25}
+html:not(.wide) .jump a::before{content:counter(pc);position:absolute;left:0;top:13px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
+html:not(.wide) .jump b{display:block;font-size:22px;font-weight:430;line-height:1.1;margin-bottom:4px}
+html:not(.wide) .jump strong{font-weight:700}

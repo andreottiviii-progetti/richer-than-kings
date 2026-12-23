@@ -71,7 +71,7 @@ class Room {
       this.canvas.addEventListener("click", e => { if (this.moved || this.isOpen()) return; const t = this.under(e); if (t) go(t.slug); });
     }
     const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
-    if (back) back.onclick = () => go(this.deep ? lastStory : this.id);
+    if (back) back.onclick = () => go(this.deep ? lastStory : origin && this.now && origin.story === this.now.id ? origin.from : this.id);
     if (next) next.onclick = () => this.step(1);
     if (more) more.onclick = () => { this.numbers(false); this.list(); };
     $$(".list a", el).forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }));
@@ -319,7 +319,7 @@ class Wall {
     this.el = el; this.id = el.id; this.panel = $(".panel", el); this.plates = $$(".plate", el); this.pieces = $$(".piece", el); this.alts = $$("img.alt", el); this.now = null;
     this.plates.forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (!a.classList.contains("on")) go(a.hash.slice(1)); }));
     const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
-    back.onclick = () => go(this.id);
+    back.onclick = () => go(origin && this.now && origin.story === this.now.id ? origin.from : this.id);
     next.onclick = () => { const o = this.pieces; if (this.now) go(o[(o.indexOf(this.now) + 1) % o.length].id); };
     if (more) more.onclick = () => this.list();
     $$(".list a", el).forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }));
@@ -367,6 +367,28 @@ class Wall {
   }
 }
 
+/* ---------- a story opened from a picture that is elsewhere in the page ---------- */
+let origin = null;                                   // { story, from: the room or wall one came from, img: the picture chosen on a wall }
+document.addEventListener("click", e => {
+  const a = e.target.closest ? e.target.closest("a[data-from]") : null;
+  if (!a) return;
+  const im = a.querySelector("img");
+  origin = { story: a.hash.slice(1), from: a.dataset.from,
+             img: im ? { src: im.getAttribute("src"), alt: im.alt, pos: a.style.getPropertyValue("--focus") || "50% 50%", quiet: a.classList.contains("quiet"),
+                         entire: a.classList.contains("entire") || a.classList.contains("fit") } : null };
+}, true);
+function guest(room, o) {                            // the picture chosen on a wall is shown beside the story, with its credit
+  if (room.g) { room.g.forEach(x => x.remove()); room.g = null; room.el.classList.remove("guested"); }
+  if (!o) return;
+  const host = $(".stage", room.el) || $(".hung", room.el);
+  if (!host) return;
+  const im = document.createElement("img"), c = document.createElement("p");
+  im.className = "alt on guest" + (o.quiet ? " quiet" : o.entire ? " entire" : "");
+  im.src = o.src; im.alt = o.alt; im.style.objectPosition = o.pos;
+  c.className = "guestcredit"; c.textContent = o.alt;
+  host.append(im, c); room.g = [im, c]; room.el.classList.add("guested");
+}
+
 /* ---------- which story the address asks for ---------- */
 let lastStory = "";                                  // where to go back to when a map is closed
 function route() {
@@ -375,6 +397,8 @@ function route() {
   const owner = t ? rooms.find(r => r.owns(t)) : null;
   rooms.forEach(r => { if (r !== owner) r.close(); });
   if (owner) owner.show(t);
+  if (origin && origin.story !== id) origin = null;
+  rooms.forEach(r => guest(r, r === owner && origin && origin.img ? origin.img : null));
   if (!owner || !owner.deep) lastStory = id;
 }
 
