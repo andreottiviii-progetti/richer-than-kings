@@ -316,7 +316,7 @@ class Room {
 /* ---------- pictures hung on one wall: each opens in place ---------- */
 class Wall {
   constructor(el) {
-    this.el = el; this.id = el.id; this.panel = $(".panel", el); this.plates = $$(".plate", el); this.pieces = $$(".piece", el); this.now = null;
+    this.el = el; this.id = el.id; this.panel = $(".panel", el); this.plates = $$(".plate", el); this.pieces = $$(".piece", el); this.alts = $$("img.alt", el); this.now = null;
     this.plates.forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (!a.classList.contains("on")) go(a.hash.slice(1)); }));
     const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
     back.onclick = () => go(this.id);
@@ -338,6 +338,7 @@ class Wall {
     this.now = target;
     this.el.classList.remove("listing");
     this.pieces.forEach(p => p.classList.toggle("on", p === target));
+    this.alts.forEach(a => a.classList.toggle("on", a.dataset.for === target.id));       // a story with a work of its own
     const k = target.dataset.plate;
     this.el.classList.toggle("loose", k === undefined);
     this.plates.forEach((b, i) => { const on = String(i) === k; b.classList.toggle("on", on); b.tabIndex = on || k === undefined ? 0 : -1; });
@@ -352,6 +353,7 @@ class Wall {
     this.now = null;
     this.pieces.forEach(p => p.classList.remove("on"));
     this.plates.forEach(b => { b.classList.remove("on"); b.tabIndex = 0; });
+    this.alts.forEach(a => a.classList.remove("on"));
     this.el.classList.add("open", "listing", "loose");
     $(".hung", this.el).scrollIntoView({ block: "start" });
     this.panel.focus({ preventScroll: true });
@@ -360,6 +362,7 @@ class Wall {
   close() {
     this.now = null;
     this.el.classList.remove("open", "listing", "loose");
+    this.alts.forEach(a => a.classList.remove("on"));
     this.plates.forEach(b => { b.classList.remove("on"); b.tabIndex = 0; });
   }
 }
