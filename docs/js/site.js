@@ -322,7 +322,7 @@ class Room {
 class Wall {
   constructor(el) {
     this.el = el; this.id = el.id; this.panel = $(".panel", el); this.plates = $$(".plate", el); this.pieces = $$(".piece", el); this.alts = $$("img.alt", el); this.now = null;
-    this.plates.forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (!a.classList.contains("on")) go(a.hash.slice(1)); }));
+    this.plates.forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (a.classList.contains("on")) back.click(); else go(a.hash.slice(1)); }));      // a second click on the open picture steps back
     const back = $(".back", el), next = $(".next", el), more = $(".morebtn", el);
     back.onclick = () => go(origin && this.now && origin.story === this.now.id ? origin.from : this.id);
     next.onclick = () => { const o = this.pieces; if (this.now) go(o[(o.indexOf(this.now) + 1) % o.length].id); };
@@ -346,7 +346,7 @@ class Wall {
     this.alts.forEach(a => a.classList.toggle("on", a.dataset.for === target.id));       // a story with a work of its own
     const k = target.dataset.plate;
     this.el.classList.toggle("loose", k === undefined);
-    this.plates.forEach((b, i) => { const on = String(i) === k; b.classList.toggle("on", on); b.tabIndex = on || k === undefined ? 0 : -1; });
+    this.plates.forEach((b, i) => { const on = String(i) === k; b.classList.toggle("on", on); b.tabIndex = on || k === undefined ? 0 : -1; if (on) b.setAttribute("aria-label", "Close the picture"); else b.removeAttribute("aria-label"); });
     const o = this.pieces, n = o[(o.indexOf(target) + 1) % o.length];
     $(".next", this.el).textContent = "Next: " + $("h2", n).textContent.replace(/^(The|A|An) /, m => m.toLowerCase());
     this.el.classList.add("open");
@@ -357,7 +357,7 @@ class Wall {
   list() {
     this.now = null;
     this.pieces.forEach(p => p.classList.remove("on"));
-    this.plates.forEach(b => { b.classList.remove("on"); b.tabIndex = 0; });
+    this.plates.forEach(b => { b.classList.remove("on"); b.removeAttribute("aria-label"); b.tabIndex = 0; });
     this.alts.forEach(a => a.classList.remove("on"));
     this.el.classList.add("open", "listing", "loose");
     $(".hung", this.el).scrollIntoView({ block: "start" });
@@ -368,9 +368,15 @@ class Wall {
     this.now = null;
     this.el.classList.remove("open", "listing", "loose");
     this.alts.forEach(a => a.classList.remove("on"));
-    this.plates.forEach(b => { b.classList.remove("on"); b.tabIndex = 0; });
+    this.plates.forEach(b => { b.classList.remove("on"); b.removeAttribute("aria-label"); b.tabIndex = 0; });
   }
 }
+
+/* ---------- a picture shown beside a story: a click on it steps back, as the button does ---------- */
+document.addEventListener("click", e => {
+  const im = wide && e.target.closest && e.target.closest("img.alt.on");
+  if (im) { e.stopPropagation(); $(".back", im.closest(".room")).click(); }
+}, true);
 
 /* ---------- a story opened from a picture that is elsewhere in the page ---------- */
 let origin = null;                                   // { story, from: the room or wall one came from, img: the picture chosen there }
@@ -464,7 +470,7 @@ document.addEventListener("click", e => {
     big = document.createElement("dialog");
     big.className = "big"; big.tabIndex = -1;
     document.body.append(big);
-    big.addEventListener("click", x => { if (!x.target.closest("img,.say") || x.target.closest("button")) big.close(); });
+    big.addEventListener("click", x => { if (!x.target.closest(".say") || x.target.closest("button")) big.close(); });
     big.addEventListener("keydown", x => x.stopPropagation());          // Esc closes the picture, and nothing behind it
     const still = x => { if (!x.touches || x.touches.length < 2) x.preventDefault(); };
     big.addEventListener("wheel", still, { passive: false });            // the page behind does not move
@@ -482,7 +488,9 @@ document.addEventListener("click", e => {
     say.append(s);
   }
   back.type = "button"; back.textContent = "Step back"; say.append(back);
-  see.append(im); big.replaceChildren(see, say);
+  const shut = document.createElement("button");       // a second click on the picture puts it back, like "Step back"
+  shut.type = "button"; shut.className = "shut"; shut.setAttribute("aria-label", "Close the picture"); shut.append(im);
+  see.append(shut); big.replaceChildren(see, say);
   big.style.setProperty("--wall", a.dataset.ground);
   big.setAttribute("aria-label", a.dataset.credit);
   big.showModal();

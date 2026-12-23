@@ -100,13 +100,17 @@ table.data td.low{font-weight:700;background:#ededed}
 .strip a.pic:focus-visible{outline:3px solid #fff;outline-offset:-5px;box-shadow:0 0 0 2px var(--ink) inset}
 .strip .openmark{position:absolute;right:8px;top:8px;width:28px;height:28px;background:#fff;fill:none;stroke:var(--ink);stroke-width:1.8}
 .strip a.pic:hover .openmark,.strip a.pic:focus .openmark{background-color:#ffd400}
-dialog.big{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--wall,#111);color:var(--ink);overflow:hidden}
+dialog.big{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--wall,#111);color:var(--ink);overflow:hidden;overflow:clip}
 dialog.big[open]{display:flex;flex-direction:column}
 dialog.big::backdrop{background:none}
 dialog.big .see{flex:1 1 0;min-height:0;padding:28px;display:flex;align-items:center;justify-content:center}
+dialog.big .shut{display:contents;cursor:zoom-out}
+dialog.big .see{cursor:zoom-out}
+.wide .pictures.open .plate.on,.wide img.alt.on{cursor:zoom-out}
+dialog.big .shut:focus-visible img{outline:3px solid #fff;outline-offset:4px}
 dialog.big img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 dialog.big .say{flex:none;background:#fff;display:flex;gap:8px 28px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;padding:12px 32px 14px;font-size:15px;line-height:1.35}
-dialog.big .say p{margin:0;flex:1 1 320px;max-width:62em}
+dialog.big .say p{margin:0;flex:1 1 320px;min-width:0;max-width:62em;overflow-wrap:anywhere}
 dialog.big:focus{outline:0}
 dialog.big .say a,dialog.big .say button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:6px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
 .strip .pic{height:min(52vh,560px);min-height:300px;overflow:hidden}
@@ -228,6 +232,7 @@ table.credits th,table.credits td{white-space:normal;text-align:left}
 
 /* =========================================================== the rooms, on a wide screen with scripts */
 .wide .room{height:var(--room);min-height:560px;overflow:hidden}
+.wide .room.band{height:auto;min-height:0;aspect-ratio:var(--ratio)}
 .wide .stage{position:absolute;inset:0}
 .wide .canvas{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.9s cubic-bezier(.45,.05,.2,1);cursor:pointer}
 .wide .still .canvas{transition:none}
@@ -771,7 +776,8 @@ html:not(.wide) .jump strong{font-weight:700}
 .wide .pictures.open .plate.bare.on .fig em{font-size:clamp(150px,19vw,330px)}
 .wide .pictures.open .plate.bare.on .fig small{font-size:26px;margin-top:20px}
 .wide .pictures.open .plate.bare:not(.on) .fig{opacity:0}
-.piece .elsewhere{font-size:14px;margin-top:14px}
+.elsewhere{margin:0;padding:9px 32px 10px;background:#fff;font-size:12.5px;line-height:1.3;color:#555}.elsewhere a{color:inherit}
+@media (max-width:760px){.elsewhere{padding:9px 16px 10px}}
 .curve{padding:52px 32px 46px;background:#fff}
 .curve h2{font-size:clamp(32px,3.2vw,58px);line-height:1.04;max-width:20em}
 .curve .sub{font-size:clamp(17px,1.3vw,21px);line-height:1.36;max-width:42em;margin:14px 0 0}
