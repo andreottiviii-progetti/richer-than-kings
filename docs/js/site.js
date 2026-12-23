@@ -29,7 +29,7 @@ if (!wide) {                                   /* a narrow screen: title and key
   there();
 }
 addEventListener("hashchange", () => { if (/^#s\d+$/.test(location.hash)) { const d = $("details.sources"); if (d) d.open = true; } });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rooms.forEach(r => r.settle && r.settle()));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rooms.forEach(r => { if (r.settle) r.settle(); if (r.level) r.level(); }));
 
 /* ---------- a painting or a map ---------- */
 class Room {
@@ -303,7 +303,14 @@ class Wall {
     if (more) more.onclick = () => this.list();
     $$(".list a", el).forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }));
   }
-  size() {}
+  size() { this.level(); }
+  /* the labels under the works of one wall are as tall as the tallest */
+  level() {
+    const labels = this.plates.map(a => $("span", a)).filter(Boolean);
+    labels.forEach(l => { l.style.minHeight = ""; });
+    const h = Math.max(0, ...labels.map(l => l.offsetHeight));
+    if (h) labels.forEach(l => { l.style.minHeight = h + "px"; });
+  }
   isOpen() { return this.el.classList.contains("open"); }
   owns(t) { return this.el.contains(t) && t.classList.contains("piece"); }
   show(target) {
