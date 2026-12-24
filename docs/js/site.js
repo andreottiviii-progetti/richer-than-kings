@@ -79,7 +79,7 @@ class Room {
     if (back) back.onclick = () => go(this.deep ? lastStory : origin && this.now && origin.story === this.now.id ? origin.from : this.id);
     if (next) next.onclick = () => this.step(1);
     if (more) more.onclick = () => { this.numbers(false); this.list(); };
-    $$(".list a", el).forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }));
+    $$(".list a", el).forEach(a => { if (a.getAttribute("href")[0] === "#") a.addEventListener("click", e => { e.preventDefault(); go(a.hash.slice(1)); }); });
     const vp = $(".v-paint", el), vn = $(".v-num", el);
     if (vn) { vn.onclick = () => { if (this.isOpen()) go(this.id); this.numbers(true); }; vp.onclick = () => this.numbers(false); }
     if (this.map) this.mapInit();
@@ -419,6 +419,11 @@ function guest(room, o) {                            // the picture one came fro
 
 /* ---------- which story the address asks for ---------- */
 let lastStory = "";                                  // where to go back to when a map is closed
+function atOnce() {                                  // the painting of the room one arrives at is asked for now, not when the browser finds it on show (a page in the background never does)
+  const t = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null, r = t && t.closest(".room");
+  if (r) $$("img.whole, img.alt.on", r).forEach(i => { i.loading = "eager"; });
+}
+atOnce(); addEventListener("hashchange", atOnce);
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
   const t = id ? (document.getElementById("l-" + id) || document.getElementById(id)) : null;

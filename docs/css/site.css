@@ -618,6 +618,9 @@ html:not(.wide) .jump a{display:block;position:relative;padding:14px 0 15px 38px
 html:not(.wide) .jump a::before{content:counter(pc);position:absolute;left:0;top:13px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
 html:not(.wide) .jump b{display:block;font-size:22px;font-weight:430;line-height:1.1;margin-bottom:4px}
 html:not(.wide) .jump strong{font-weight:700}
+html:not(.wide) .unmarked li{counter-increment:none}
+html:not(.wide) .unmarked a{padding-left:0}
+html:not(.wide) .unmarked a::before{content:none}
 /* =========================================================== How rich are you? One zone scrolls (the page); the wall and its count never move */
 .hr{background:#fff}
 .hr-band{padding:16px 16px 12px}
