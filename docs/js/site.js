@@ -383,7 +383,7 @@ let origin = null;                                   // { story, from: the room 
 document.addEventListener("click", e => {
   const a = e.target.closest ? e.target.closest("a[data-from]") : null;
   if (!a) return;
-  const im = a.querySelector("img"), src = im ? im.getAttribute("src") : a.dataset.img, credit = a.dataset.credit;
+  const im = a.querySelector("img"), src = a.dataset.img || (im && im.getAttribute("src")), credit = a.dataset.credit;
   origin = { story: a.hash.slice(1), from: a.dataset.from,
              img: src && credit ? { src, credit, note: a.dataset.note || "", refs: (a.dataset.refs || "").split(" ").filter(Boolean), ground: a.dataset.ground || "", pos: im ? a.style.getPropertyValue("--focus") || "50% 50%" : "50% 50%", f: im ? null : a.dataset.f.split(" ").map(Number), ratio: im ? 0 : +a.closest(".room").dataset.ratio,
                                     quiet: a.classList.contains("quiet"), entire: a.classList.contains("entire") || a.classList.contains("fit") } : null };
