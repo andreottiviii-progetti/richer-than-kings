@@ -557,6 +557,8 @@ html:not(.wide) .key strong{font-weight:700}
 .wide .pictures.two .plate:hover,.wide .pictures.two .plate:focus{flex-grow:1.5}
 .wide .pictures.two.open{height:var(--room);min-height:600px}
 .wide .pictures.two.open .hung{flex-wrap:nowrap}
+.wide .pictures:not(.two):not(.open) .plate.broad{flex-grow:2}
+.wide .pictures.two:not(.open) .plate.broad{flex:2 1 calc(200%/var(--per) - 8px)}
 .wide .pictures.two.open .plate{height:auto;flex:0 0 0}
 .wide .pictures.two.open .plate.on,.wide .pictures.two.open.loose .plate{flex:1 1 0}
 /* a quiet work is never shown large */
