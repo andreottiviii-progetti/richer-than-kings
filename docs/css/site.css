@@ -614,6 +614,9 @@ table.data.said td{white-space:normal;text-align:left}
 .piece .text strong{font-weight:680;color:inherit;background:none;text-decoration:none}
 /* a work never cut, not even in the row of a closed wall */
 .plate.fit img{object-fit:contain;object-position:50% 40%;background:var(--wall,#fff)!important}
+/* ... nor ever larger than its own file */
+.plate.fit.small img{object-fit:scale-down}
+@media (max-width:899px){.plate.fit.small img{object-position:50% 12%}}
 @media (max-width:899px){
   .bar nav{flex-wrap:nowrap}
   .bar .rooms .cur{display:none}
