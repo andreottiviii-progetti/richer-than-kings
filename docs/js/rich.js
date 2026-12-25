@@ -43,7 +43,7 @@ function update() {
   const none = on.filter(b => crowned.every(f => no(f).includes(b.value))).length;
   count.textContent = !n ? nothing
     : none === n ? (n === 1 ? "1 ticked. No ruler here had it." : `${n} ticked. No ruler here had any of them.`)
-    : none ? `${n} ticked. No ruler here had ${none} of them.`
+    : none ? `${n} ticked. ${none === 1 ? "One" : none} of them no ruler here ever had.`
     : `${n} ticked. At least one ruler could have had ${n === 1 ? "it" : "each of them"}.`;
   $$("fieldset", form).forEach(fs => {
     const inside = $$("input", fs), k = inside.filter(x => x.checked).length;

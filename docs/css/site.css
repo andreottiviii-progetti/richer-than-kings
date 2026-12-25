@@ -391,6 +391,7 @@ table.credits th,table.credits td{white-space:normal;text-align:left}
 .rnumbers h2,.rulers h2,.ladder h2{font-size:clamp(38px,3.7vw,68px)}
 .rnumbers .sum{font-size:clamp(22px,2vw,32px);line-height:1.22;font-weight:330;max-width:34em;margin:20px 0 0}
 .rnumbers .sum:empty{display:none}
+.rnumbers td.weak{color:#6b6b6b}
 .things th .inv{display:block;font-weight:430;font-size:13.5px;line-height:1.25;margin-top:2px}
 .things th,.things td{white-space:normal!important;text-align:left!important;vertical-align:top!important;min-width:7.5em}
 .things .first{min-width:17em;font-size:15px}
