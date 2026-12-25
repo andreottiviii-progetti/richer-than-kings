@@ -118,7 +118,7 @@ dialog.big .say{flex:none;background:#fff;display:flex;gap:8px 28px;align-items:
 dialog.big .say p{margin:0;flex:1 1 320px;min-width:0;max-width:62em;overflow-wrap:anywhere}
 dialog.big:focus{outline:0}
 dialog.big .say a,dialog.big .say button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:6px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
-.strip .pic{height:min(52vh,560px);min-height:300px;overflow:hidden;display:grid;place-items:center}
+.strip .pic{height:min(52vh,560px);min-height:300px;overflow:hidden;display:grid;grid-template:100%/100%;place-items:center}
 .strip .pic img{width:100%;height:100%;max-width:var(--w);max-height:var(--h);object-fit:cover;display:block}
 .strip .pic.none{background:#fff;color:var(--ink);display:flex;align-items:flex-end;padding:0 12px 10px}
 .strip .pic.none b{font-size:clamp(26px,2.6vw,46px);font-weight:330;line-height:1;letter-spacing:-.02em}
