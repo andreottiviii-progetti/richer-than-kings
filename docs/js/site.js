@@ -396,6 +396,7 @@ function guest(room, o) {                            // the picture one came fro
   const im = document.createElement("img"), c = document.createElement("div"), own = $(".work", room.now), w = document.createElement("p");
   if (own && (own.dataset.img === o.src || o.credit.includes(own.dataset.name))) return;      // the same picture: the story already shows it
   im.className = "alt on guest" + (o.quiet ? " quiet" : o.entire ? " entire" : "");
+  im.onload = () => { im.style.setProperty("--w", im.naturalWidth + "px"); im.style.setProperty("--h", im.naturalHeight + "px"); };
   im.src = o.src; im.alt = o.credit; im.style.objectPosition = o.pos;
   c.className = "guestcredit"; c.innerHTML = "<p></p>"; c.firstChild.textContent = o.credit;
   w.className = "work"; w.textContent = o.credit;
@@ -429,7 +430,7 @@ function route() {
   const t = id ? (document.getElementById("l-" + id) || document.getElementById(id)) : null;
   const owner = t ? rooms.find(r => r.owns(t)) : null;
   rooms.forEach(r => { if (r !== owner) r.close(); });
-  if (owner) owner.show(t);
+  if (owner) { owner.show(t); $$(".plate.on img, img.alt.on, img.whole", owner.el).forEach(i => { i.loading = "eager"; i.fetchPriority = "high"; }); }
   if (origin && origin.story !== id) origin = null;
   rooms.forEach(r => guest(r, r === owner && origin && origin.img ? origin.img : null));
   if (!owner || !owner.deep) lastStory = id;
@@ -458,7 +459,7 @@ if (wide) {
     if (e.key === "ArrowRight") r.step(1);
     if (e.key === "ArrowLeft") r.step(-1);
   });
-  if (location.hash) requestAnimationFrame(route);
+  if (location.hash) route();                        // now, not at the next frame: a page in the background has none
   addEventListener("load", () => {                   // a story opened by its address: once the pictures are in, the room is put back in its place
     const r = rooms.find(x => x.isOpen());
     if (r) (r.canvas ? r.el : $(".hung", r.el)).scrollIntoView({ block: "start" });

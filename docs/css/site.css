@@ -101,7 +101,7 @@ table.data td.low{font-weight:700;background:#ededed}
 .row.clocks .undersum{padding:4px clamp(16px,2.2vw,32px) 0;font-size:19px;color:#fff}
 .row.clocks .year{min-height:2.4em;display:block}
 .ages .told{max-width:46em;margin-bottom:34px}
-.strip a.pic{display:block;position:relative;cursor:zoom-in}
+.strip a.pic{position:relative;cursor:zoom-in}
 .strip a.pic:focus-visible{outline:3px solid #fff;outline-offset:-5px;box-shadow:0 0 0 2px var(--ink) inset}
 .strip .openmark{position:absolute;right:8px;top:8px;width:28px;height:28px;background:#fff;fill:none;stroke:var(--ink);stroke-width:1.8}
 .strip a.pic:hover .openmark,.strip a.pic:focus .openmark{background-color:#ffd400}
@@ -118,8 +118,8 @@ dialog.big .say{flex:none;background:#fff;display:flex;gap:8px 28px;align-items:
 dialog.big .say p{margin:0;flex:1 1 320px;min-width:0;max-width:62em;overflow-wrap:anywhere}
 dialog.big:focus{outline:0}
 dialog.big .say a,dialog.big .say button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:6px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
-.strip .pic{height:min(52vh,560px);min-height:300px;overflow:hidden}
-.strip .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.strip .pic{height:min(52vh,560px);min-height:300px;overflow:hidden;display:grid;place-items:center}
+.strip .pic img{width:100%;height:100%;max-width:var(--w);max-height:var(--h);object-fit:cover;display:block}
 .strip .pic.none{background:#fff;color:var(--ink);display:flex;align-items:flex-end;padding:0 12px 10px}
 .strip .pic.none b{font-size:clamp(26px,2.6vw,46px);font-weight:330;line-height:1;letter-spacing:-.02em}
 .strip:first-child .pic.none{padding-left:32px}
@@ -141,7 +141,7 @@ dialog.big .say a,dialog.big .say button{font:inherit;font-weight:700;color:var(
 .pictures .head p{font-size:clamp(19px,1.5vw,25px);line-height:1.32}
 .hung{display:flex;flex-wrap:wrap;gap:6px}
 .plate{flex:1 1 220px;position:relative;height:420px;overflow:hidden;color:#fff;text-decoration:none}
-.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos);transition:object-position .7s}
+.plate img{position:absolute;inset:0;width:100%;height:100%;max-width:var(--w);max-height:var(--h);margin:auto;object-fit:cover;object-position:var(--pos);transition:object-position .7s}
 .plate span{position:absolute;left:0;bottom:0;background:#fff;color:var(--ink);padding:12px 14px 14px 16px;font-size:17px;line-height:1.18;width:min(210px,100%);min-height:128px}
 .plate b{display:block;font-size:21px;font-weight:700;line-height:1.05;margin-bottom:5px}
 .plate strong{display:block}
@@ -152,11 +152,13 @@ dialog.big .say a,dialog.big .say button{font:inherit;font-weight:700;color:var(
 /* ---- old maps: a deepening, opened from a label ---- */
 .alt,.deepback{display:none}
 .wide .deep{display:none}
+.arriving *{transition:none!important;animation:none!important}
+.wide.arriving main{visibility:hidden!important}
 .wide .deep.shown{display:block;position:fixed;z-index:15;inset:var(--bar) 0 0 0;height:auto;min-height:0}
 .deepopen body{overflow:hidden}
 .wide .deepback{display:block;margin-top:14px;pointer-events:auto}
 .deepback button{font-weight:700;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-.wide img.alt{display:block;position:absolute;z-index:3;top:0;bottom:0;left:var(--panel);width:calc(100% - var(--panel));height:100%;max-width:none;object-fit:cover;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.wide img.alt{display:block;position:absolute;z-index:3;top:0;bottom:0;left:var(--panel);width:calc(100% - var(--panel));height:100%;max-width:none;box-sizing:border-box;padding:max(0px,calc((max(var(--room),600px) - var(--h,9999px))/2)) max(0px,calc((100vw - var(--panel) - var(--w,9999px))/2));background:var(--wall)!important;object-fit:cover;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
 .wide img.alt.on{opacity:1;visibility:visible;transition:opacity .5s}
 .over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .route,.road{fill:none;stroke:var(--red);stroke-width:2.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;transition:opacity .3s}
@@ -565,9 +567,9 @@ html:not(.wide) .key strong{font-weight:700}
 .wide .pictures.two.open .plate{height:auto;flex:0 0 0}
 .wide .pictures.two.open .plate.on,.wide .pictures.two.open.loose .plate{flex:1 1 0}
 /* a quiet work is never shown large */
-.wide .pictures.open .plate.on.quiet img{object-fit:scale-down;object-position:50% 50%!important;background:var(--wall)!important;padding:14vh 16vw;box-sizing:border-box}
+.wide .pictures.open .plate.on.quiet img{max-width:none;max-height:none;object-fit:scale-down;object-position:50% 50%!important;background:var(--wall)!important;padding:14vh 16vw;box-sizing:border-box}
 /* a work shown entire when its story is open: nothing of it is cut */
-.wide .pictures.open .plate.on.entire img{object-fit:scale-down;object-position:50% 50%!important;background:var(--wall)!important;padding:28px;box-sizing:border-box}
+.wide .pictures.open .plate.on.entire img{max-width:none;max-height:none;object-fit:scale-down;object-position:50% 50%!important;background:var(--wall)!important;padding:28px;box-sizing:border-box}
 /* a work of its own beside a story opened from a room: entire when it is tall or small */
 .wide img.alt.entire{object-fit:scale-down;object-position:50% 50%!important;background:var(--wall)!important;padding:28px;box-sizing:border-box}
 .wide .room.ownwork .zoom{display:none}
@@ -614,9 +616,8 @@ table.data.said td{white-space:normal;text-align:left}
 .piece .text strong{font-weight:680;color:inherit;background:none;text-decoration:none}
 /* a work never cut, not even in the row of a closed wall */
 .plate.fit img{object-fit:contain;object-position:50% 40%;background:var(--wall,#fff)!important}
-/* ... nor ever larger than its own file */
-.plate.fit.small img{object-fit:scale-down}
-@media (max-width:899px){.plate.fit.small img{object-position:50% 12%}}
+/* no picture is ever larger than its own file (--w and --h, written on each by the program; checked by scripts/sizes.py) */
+@media (max-width:899px){.plate img{margin:0 auto auto}}
 @media (max-width:899px){
   .bar nav{flex-wrap:nowrap}
   .bar .rooms .cur{display:none}
@@ -755,7 +756,7 @@ html:not(.wide) .unmarked a::before{content:none}
 .vsrow .won>b{font-weight:700}
 .vsrow small{display:block;font-size:15.5px;line-height:1.35;margin-top:6px}
 .yk-mid{margin:44px 0 0}
-.yk-mid img{display:block;width:100%;height:min(64vh,640px);object-fit:cover;object-position:50% 40%}
+.yk-mid img{display:block;width:100%;max-width:var(--w);margin:auto;height:min(64vh,640px);object-fit:cover;object-position:50% 40%}
 .yk-mid figcaption{font-size:13.5px;line-height:1.3;padding:7px 32px 0}
 .yk-on{padding:34px 32px 46px;font-size:22px;font-weight:700}
 .yklink{margin-top:40px}
