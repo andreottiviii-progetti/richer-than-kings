@@ -842,3 +842,86 @@ html:not(.wide) .unmarked a::before{content:none}
   .plate.bare .fig em{font-size:88px}
   .closing{grid-template-columns:minmax(0,1fr);padding:40px 16px 10px;font-size:18px}
 }
+/* =========================================================== TRIAL: you and the king, with a king of one's own */
+.kings{--you:#1437a6;--king:#b3151b}
+.kt-top{padding:0 0 26px;border-bottom:1px solid var(--line)}
+.kt-id{position:absolute;top:0;left:0}
+.kt-duel{display:grid;grid-template-columns:min(28.5vw,560px) minmax(0,1fr) min(28.5vw,560px);height:min(58vh,600px);min-height:470px}
+.kt-duel figure{position:relative;overflow:hidden;background:var(--ink)}
+.kt-duel figure img{position:absolute;inset:0;width:100%;height:100%;max-width:var(--w);max-height:var(--h);margin:auto;object-fit:cover}
+.kt-duel figcaption{position:absolute;bottom:0;background:#fff;font-size:13px;line-height:1.25;padding:6px 12px 5px 12px;max-width:88%}
+.kt-him figcaption{left:0;padding-left:32px}.kt-me figcaption{right:0;padding-right:32px;text-align:right}
+.kt-him{border-bottom:12px solid var(--king)}.kt-me{border-bottom:12px solid var(--you)}
+.kt-mid{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 26px 0}
+.kt-mid h1{font-size:clamp(24px,1.9vw,34px);line-height:1.1;font-weight:430}
+.kt-say{margin:auto 0 0;font-weight:330;line-height:.98;letter-spacing:-.02em}
+.kt-say span{display:block;font-size:clamp(38px,4vw,78px)}
+.kt-say .a:has(+.b:empty),.kt-say .b{font-size:clamp(38px,4vw,78px)}
+.kt-say .b:empty{display:none}
+.kt-say .c{font-size:clamp(84px,9.6vw,190px);line-height:.95;letter-spacing:-.045em;font-variant-numeric:lining-nums}
+.kt-both{font-size:19px;margin-top:8px;min-height:1.4em}
+.kt-share{margin:10px 0 auto;min-height:48px}
+.kt-share button{border:0;background:var(--ink);color:#fff;font:inherit;font-size:18px;font-weight:700;padding:12px 22px 13px;cursor:pointer}
+.kt-share button:hover{background:var(--you)}
+.kt-share .done{font-size:16px;margin-left:10px;overflow-wrap:anywhere}
+.kt-rule{font-size:15px;line-height:1.35;color:#555;max-width:44em;padding-bottom:2px}
+.kt-strip{list-style:none;display:flex;gap:3px;padding:10px 32px 0}
+.kt-strip li{flex:1 1 0;min-width:0;max-width:88px}
+.kt-strip li[hidden]{display:none}
+.kt-strip a{display:block;border-bottom:7px solid #c9c9c9}
+.kt-strip img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.kt-strip [data-win=you] a{border-color:var(--you)}.kt-strip [data-win=king] a{border-color:var(--king)}
+.kt-strip a:hover img,.kt-strip a:focus img{filter:brightness(1.12) contrast(1.05)}
+.kt-pick{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;padding:20px 32px 0}
+.kt-pick h2{grid-column:1/-1;font-size:20px;font-weight:700;line-height:1.1;padding:2px 0 3px}
+.kt-pick a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);font-size:16px;line-height:1.1}
+.kt-pick img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;filter:brightness(.86) saturate(.85)}
+.kt-pick span{padding:7px 4px 7px 8px;border-top:7px solid transparent;flex:1}
+.kt-pick a:hover img,.kt-pick a:focus img,.kt-pick [aria-current] img{filter:none}
+.kt-pick a:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.kt-pick [aria-current] span{background:var(--king);border-color:var(--king);color:#fff;font-weight:700;text-decoration:none}
+.kt-group{padding:44px 32px 14px}
+.kt-group[hidden]{display:none}
+.kt-group h2{font-size:clamp(34px,3.2vw,60px);line-height:1;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px;margin-bottom:26px;border-bottom:7px solid #c9c9c9}
+.kt-group h2 i{font-style:normal;font-size:1.25em}
+.kt-group[data-g=you] h2{border-color:var(--you)}.kt-group[data-g=king] h2{border-color:var(--king)}
+.kt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:46px 26px}
+/* every row of a card is as tall as the tallest beside it: pictures, names, the two sides and the limits line up */
+.kt{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0;outline:0}
+.kt[hidden]{display:none}
+.kt figure{display:flex;flex-direction:column}
+.kt figure img{display:block;width:100%;height:290px;max-width:var(--w);max-height:var(--h);margin:auto;object-fit:cover}
+.kt figcaption{font-size:13px;line-height:1.3;color:#555;padding:6px 0 0;min-height:2.9em}
+.kt h3{font-size:27px;font-weight:430;line-height:1.08;padding:8px 0 12px;letter-spacing:-.008em}
+.kt .side{padding:11px 14px 14px;border-top:1px solid var(--ink);position:relative}
+.kt .lab{display:block;font-size:14px;line-height:1.2;margin-bottom:4px}
+.kt .side b{font-size:22px;font-weight:430;line-height:1.16;letter-spacing:-.006em}
+.kt .side small{display:block;font-size:15px;line-height:1.3;margin-top:4px}
+.kt[data-win=you] .you{background:var(--you);border-color:var(--you);color:#fff}
+.kt[data-win=king] .king{background:var(--king);border-color:var(--king);color:#fff}
+.kt[data-win=you] .you b,.kt[data-win=king] .king b{font-weight:700}
+.kt[data-win=you] .you .ref,.kt[data-win=king] .king .ref{color:#fff}
+.kt[data-win=both] .side{background:#e9e9e9}
+.kt .limit{font-size:15px;line-height:1.35;color:#555;padding:10px 14px 0;border-top:1px solid var(--line)}
+.kt .story{font-size:15.5px;padding:2px 14px 0}
+.kt .story a{display:inline-block;padding:8px 0}
+.kt:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
+@media (max-width:899px){
+  .kt-top{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .kt-duel{display:contents}
+  .kt-mid{grid-column:1/3;order:1;padding:16px 16px 6px}
+  .kt-pick{grid-column:1/3;order:2}.kt-him,.kt-me{order:3;margin-top:18px}.kt-strip{grid-column:1/3;order:4}
+  .kt-say{margin:16px 0 0}.kt-share{margin:8px 0 10px}
+  .kt-say span,.kt-say .b,.kt-say .a:has(+.b:empty){font-size:clamp(34px,10vw,60px)}.kt-say .c{font-size:clamp(84px,26vw,150px)}
+  .kt-duel figure{background:none;border:0;display:flex;flex-direction:column}
+  .kt-duel figure img{position:static;margin:0 auto;height:56vw;max-height:400px;border-bottom:9px solid var(--king)}.kt-duel .kt-me img{border-color:var(--you)}
+  .kt-duel figcaption{position:static;font-size:12px;padding:5px 8px 0;max-width:none}.kt-him figcaption{padding-left:16px}.kt-me figcaption{padding-right:16px}
+  .kt-strip{flex-wrap:wrap;padding:10px 16px 0}.kt-strip li{flex:0 0 calc((100% - 21px)/8)}.kt-strip a{border-bottom-width:5px}
+  .kt-pick{grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 16px 0;gap:8px 5px}.kt-pick a{font-size:14.5px}.kt-pick img{aspect-ratio:1}
+  .kt-pick span{padding:5px 3px 6px 6px;border-top-width:5px}
+  .kt-group{padding:34px 16px 8px}.kt-cards{gap:38px 20px}
+  .kt{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-row:auto}.kt>*{grid-column:1/3}.kt .you{grid-column:1}.kt .king{grid-column:2}
+  .kt .side{padding:9px 10px 12px 11px}.kt .side b{font-size:19px;line-height:1.18}.kt .side small{font-size:14px}.kt .limit,.kt .story{padding-left:0;padding-right:0}
+  .kt figure img{height:200px}.kt figcaption{min-height:0}.kt h3{font-size:25px;padding-bottom:9px}
+}
+@media (min-width:900px) and (max-width:1180px){.kt-pick{grid-template-columns:repeat(6,minmax(0,1fr))}.kt-pick img{aspect-ratio:1}}
