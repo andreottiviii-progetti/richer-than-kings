@@ -19,7 +19,7 @@ const say = n => NUM[n] || String(n);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const low = s => s.charAt(0).toLowerCase() + s.slice(1);
 const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join("; ") + " and " + a[a.length - 1];
-const no = new Map(faces.map(f => [f, new Set(f.dataset.no.split(" "))]));
+const set = k => new Map(faces.map(f => [f, new Set(f.dataset[k].split(" "))])), no = set("no"), had = set("had");      // in neither: nothing is recorded
 
 function save() { try { localStorage.setItem(KEY, boxes.filter(b => b.checked).map(b => b.value).join(" ")); } catch (e) { /* no memory: the game still works */ } }
 function restore() {
@@ -33,18 +33,18 @@ function restore() {
 function update() {
   const on = boxes.filter(b => b.checked), ids = on.map(b => b.value), n = ids.length;
   faces.forEach(f => {
-    const k = ids.filter(i => no.get(f).has(i)).length;
-    f.style.setProperty("--d", k ? (.46 + .36 * k / n).toFixed(3) : "0");       // one thing missing is already seen; all of them, darker
-    f.classList.toggle("dark", k > 0);
-    if (k) f.querySelector("i").textContent = n === 1 ? "went without it" : `went without ${k} of your ${n} things`;
-    else f.querySelector("i").textContent = "";
-    f.setAttribute("aria-label", f.querySelector(".full").textContent + (n ? `: never had ${k} of your ${n}` : ""));
+    const k = ids.filter(i => no.get(f).has(i)).length, u = n - k - ids.filter(i => had.get(f).has(i)).length;
+    f.classList.toggle("dark", k + u > 0);                                      // lit only where a source says he or she had every one of them
+    const words = !(k + u) ? "" : n === 1 ? (k ? "went without it" : "no record of it")
+      : !u ? `went without ${k} of your ${n} things` : !k ? `no record of ${u} of your ${n} things` : `went without ${k}, no record of ${u}`;
+    f.querySelector("i").textContent = words;
+    f.setAttribute("aria-label", f.querySelector(".full").textContent + (!n ? "" : ": " + (words || (n === 1 ? "had it" : `had all ${n}`))));
   });
-  const none = on.filter(b => crowned.every(f => no.get(f).has(b.value))).length;
-  count.textContent = !n ? nothing
-    : none === n ? (n === 1 ? "1 ticked. No ruler here had it." : `${n} ticked. No ruler here had any of them.`)
-    : none ? `${n} ticked. ${none === 1 ? "One" : none} of them no ruler here ever had.`
-    : `${n} ticked. At least one ruler could have had ${n === 1 ? "it" : "each of them"}.`;
+  const none = on.filter(b => crowned.every(f => no.get(f).has(b.value))).length, some = on.filter(b => crowned.some(f => had.get(f).has(b.value))).length;
+  count.textContent = !n ? nothing : `${n} ticked. ` + (none === n ? `No ruler here had ${n === 1 ? "it" : "any of them"}.`
+    : !some ? `No record that a ruler here had ${n === 1 ? "it" : "any of them"}.`
+    : some === n ? `At least one ruler here had ${n === 1 ? "it" : "each of them"}.`
+    : `Rulers here had ${some === 1 ? "one" : some} of them, as far as we know.`);
   groups.forEach((fs, j) => {
     const inside = $$("input", fs), k = inside.filter(x => x.checked).length;
     tabs[j].querySelector("i").textContent = k || "";
@@ -71,10 +71,10 @@ function update() {
   save();
 }
 
-/* pointing at one thing: its answer in words, in place of the line under the title, and a black frame round whoever never had it */
+/* pointing at one thing: its answer in words, in place of the line under the title, and a black frame round whoever would go dark */
 function preview(box) {
   band.classList.toggle("telling", !!box); wall.classList.toggle("previewing", !!box);
-  faces.forEach(f => f.classList.toggle("pv", !!box && no.get(f).has(box.value)));
+  faces.forEach(f => f.classList.toggle("pv", !!box && !had.get(f).has(box.value)));
   prev.textContent = box ? `${box.dataset.name}: ${box.closest(".pick").querySelector(".ans").textContent}` : "";
 }
 let wait = 0;
@@ -157,6 +157,7 @@ form.addEventListener("change", update);
 document.querySelector(".hr-count .t-none").onclick = () => { boxes.forEach(b => { b.checked = false; }); update(); };
 $$('a[href="#paintings"]').forEach(a => a.addEventListener("click", () => { document.getElementById("paintings").open = true; }));
 addEventListener("pageshow", () => { restore(); update(); where(); if (/^#r-/.test(location.hash) && !card.open) history.replaceState(null, "", location.pathname + location.search); });
+addEventListener("load", () => { if (!narrow.matches) setTimeout(() => $$("img", form).forEach(i => { i.loading = "eager"; }), 600); });      // the far end of the shelf is ready before one gets there
 restore();
 tell(0);
 update();

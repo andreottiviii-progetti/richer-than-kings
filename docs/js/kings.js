@@ -1,4 +1,4 @@
-/* TRIAL, "You and the king": the king one chooses. The page is complete without this file, with Louis XIV. */
+/* You and the king: the king one chooses. The page is complete without this file, with Louis XIV. */
 (() => {
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const data = JSON.parse($("#kt-data").textContent), cards = $$(".kt"), strip = $(".kt-strip"), tiles = $$("li", strip), groups = $$(".kt-group");
