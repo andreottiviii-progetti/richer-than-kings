@@ -518,7 +518,7 @@ document.addEventListener("click", e => {
   pop = document.createElement("div");
   pop.className = "pop"; pop.setAttribute("role", "note"); pop.from = a;
   pop.innerHTML = `<b>Source ${a.textContent}</b>${li.innerHTML}`;
-  document.body.append(pop);
+  (a.closest("dialog[open]") || document.body).append(pop);      // over an open card, inside it: nothing outside a dialog can be seen or clicked
   const r = a.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
   pop.style.left = clamp(r.left - 20, 12, innerWidth - w - 12) + "px";
   pop.style.top = (r.bottom + h + 14 > innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + "px";
