@@ -1,0 +1,17 @@
+/* the strip that asks before counting the visits (js/visits.js): loaded only when the site has a code to count them with */
+.visits{position:fixed;z-index:40;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px 32px;padding:10px 32px;background:#fff;color:var(--ink);border-top:2px solid var(--ink);font-size:17px;line-height:1.3}
+.visits p{max-width:none}
+.visits a{font-weight:700;text-underline-offset:3px;white-space:nowrap}
+.visits div{display:flex;flex:none;gap:10px}
+.visits button,.visits-again{min-height:44px;padding:8px 16px 9px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);font-size:17px;font-weight:700;line-height:1.1;text-align:center}
+.visits button{width:132px}
+.visits button:hover,.visits-again:hover{background:var(--ink);color:#fff}
+.about .visits-again{margin-top:14px}
+.asking{--room:calc(100vh - var(--bar) - var(--visits));scroll-padding-bottom:var(--visits)}
+.asking body{padding-bottom:var(--visits)}
+.asking.wide .deep.shown{bottom:var(--visits)}
+.asking .bar .roomlist{max-height:calc(100vh - var(--bar) - var(--visits))}
+@media (min-width:900px){.asking .hr-green{min-height:calc(100vh - var(--bar) - var(--shelf) - var(--visits))}}
+@media (max-width:899px){.visits{padding:9px 16px 11px;font-size:16px;line-height:1.25}}
+@media (max-width:640px){.visits{flex-direction:column;align-items:stretch;gap:9px}.visits button{flex:1 1 0;width:auto}}
+@media print{.visits{display:none}}
